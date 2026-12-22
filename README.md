@@ -1,7 +1,7 @@
 # 💄✨ Light Right — Lava Lamp Studio
 
 🚨📢IMPORTANT NOTE:
-The Fluid Dynamic Effects- Fluid Effects is not complete. I include the Button Toggle Switch but it contains no functionality yet.
+The Fluid Dynamic Effects- Fluid Effects is not complete. I included the Button Toggle Switch but it contains no functionality yet.
 The test.html page contains the start of a 'Preset - Shell Library' , but this is not close to being ready.
 
 
