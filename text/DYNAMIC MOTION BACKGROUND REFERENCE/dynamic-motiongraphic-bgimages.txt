@@ -1,0 +1,246 @@
+[ ] 8. Three Background Selector Icons (Static & Motion Graphics):
+       Add three distinct icons in the Options Menu allowing users to switch
+       between static background images and animated motion-graphic backgrounds
+       (mirroring the pattern used in:
+       D:\Captain\New Computer\2026\The Sciences\The Science Experiment\periodic-table.html).
+
+START OF: HTML CODE SNIPPET REFERENCE
+
+ <div class="background-toggle-panel" aria-label="Static page background image toggles">
+        <button class="background-thumb" type="button" data-bg="images/molecular-cell-grid.jpg"
+          data-name="Molecular Cell Grid" aria-label="Use Molecular Cell Grid background" aria-pressed="false">
+          <img src="images/molecular-cell-grid.jpg" alt="Molecular Cell Grid thumbnail" loading="lazy">
+        </button>
+        <button class="background-thumb" type="button" data-bg="images/molecular-cell-gridv2.jpg"
+          data-name="Molecular Cell Grid v2" aria-label="Use Molecular Cell Grid v2 background" aria-pressed="false">
+          <img src="images/molecular-cell-gridv2.jpg" alt="Molecular Cell Grid v2 thumbnail" loading="lazy">
+        </button>
+        <button class="background-thumb" type="button" data-bg="images/molecular-cell-gridv3.jpg"
+          data-name="Molecular Cell Grid v3" aria-label="Use Molecular Cell Grid v3 background" aria-pressed="false">
+          <img src="images/molecular-cell-gridv3.jpg" alt="Molecular Cell Grid v3 thumbnail" loading="lazy">
+        </button>
+        <button class="background-thumb" type="button" data-bg="images/molecular-cell-gridv4.jpg"
+          data-name="Molecular Cell Grid v4" aria-label="Use Molecular Cell Grid v4 background" aria-pressed="false">
+          <img src="images/molecular-cell-gridv4.jpg" alt="Molecular Cell Grid v4 thumbnail" loading="lazy">
+        </button>
+      </div>
+
+      <div class="background-toggle-panel paperjs-panel" aria-label="Animated paperjs background toggles">
+        <button class="background-thumb paperjs-thumb active" type="button" data-paper-effect="meta-balls"
+          data-name="Meta Balls" aria-label="Activate animated meta-balls background" aria-pressed="true">
+          <img src="images/paperjs-meta-balls-thumb.svg" alt="Meta Balls preview thumbnail" loading="lazy">
+        </button>
+        <button class="background-thumb paperjs-thumb" type="button" data-paper-effect="voronoi" data-name="Voronoi"
+          aria-label="Activate animated voronoi background" aria-pressed="false">
+          <img src="images/paperjs-voronoi-thumb.svg" alt="Voronoi preview thumbnail" loading="lazy">
+        </button>
+        <button class="background-thumb paperjs-thumb" type="button" data-paper-effect="future-splash"
+          data-name="Future Splash" aria-label="Activate animated future splash background" aria-pressed="false">
+          <img src="images/paperjs-future-splash-thumb.svg" alt="Future Splash preview thumbnail" loading="lazy">
+        </button>
+        <button class="background-thumb paperjs-thumb" type="button" data-paper-effect="candycrash"
+          data-name="Candy Crash" aria-label="Activate animated candy crash background" aria-pressed="false">
+          <img src="images/paperjs-candycrash-thumb.svg" alt="Candy Crash preview thumbnail" loading="lazy">
+        </button>
+      </div>
+
+END OF:HTML CODE SNIPPET
+------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------
+//START OF:JS DYNAMIC BACKGROUND MOTION ART
+
+function drawMetaBalls(time) {
+  const ctx = animatedBackgroundCtx;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "rgba(9, 14, 24, 0.20)";
+  ctx.fillRect(0, 0, width, height);
+
+  for (let i = 0; i < paperNodes.length; i += 1) {
+    const node = paperNodes[i];
+    node.x += node.vx;
+    node.y += node.vy;
+    if (node.x < -node.radius || node.x > width + node.radius) node.vx *= -1;
+    if (node.y < -node.radius || node.y > height + node.radius) node.vy *= -1;
+
+    const grad = ctx.createRadialGradient(
+      node.x,
+      node.y,
+      0,
+      node.x,
+      node.y,
+      node.radius * 1.6,
+    );
+    grad.addColorStop(
+      0,
+      `hsla(${node.hue}, 85%, 75%, ${0.28 + Math.sin(time * 0.002 + i) * 0.1})`,
+    );
+    grad.addColorStop(
+      0.45,
+      `hsla(${(node.hue + 30) % 360}, 80%, 64%, ${0.22})`,
+    );
+    grad.addColorStop(1, `hsla(${(node.hue + 50) % 360}, 75%, 52%, 0)`);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, node.radius * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalCompositeOperation = "source-over";
+}
+
+function drawVoronoi(time) {
+  const ctx = animatedBackgroundCtx;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "rgba(8, 12, 18, 0.24)";
+  ctx.fillRect(0, 0, width, height);
+
+  const points = Array.from({ length: 12 }, (_, index) => ({
+    x: ((index * 97 + time * 0.07) % (width + 120)) - 60,
+    y: ((index * 71 + time * 0.11) % (height + 120)) - 60,
+  }));
+
+  for (let i = 0; i < points.length; i += 1) {
+    const p = points[i];
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo((p.x + width * 0.25) % width, (p.y + height * 0.18) % height);
+    ctx.lineTo((p.x + width * 0.52) % width, (p.y + height * 0.78) % height);
+    ctx.lineTo((p.x + width * 0.12) % width, (p.y + height * 0.92) % height);
+    ctx.closePath();
+    ctx.fillStyle = `hsla(${160 + i * 18}, 80%, 65%, ${0.08 + i * 0.01})`;
+    ctx.fill();
+    ctx.strokeStyle = `hsla(${190 + i * 13}, 90%, 80%, ${0.26})`;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  }
+}
+
+function drawFutureSplash(time) {
+  const ctx = animatedBackgroundCtx;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "rgba(7, 11, 17, 0.14)";
+  ctx.fillRect(0, 0, width, height);
+
+  for (let i = 0; i < 10; i += 1) {
+    const y = height * (0.18 + i * 0.08);
+    const amplitude = 12 + i * 7;
+    ctx.beginPath();
+    for (let x = 0; x <= width; x += 18) {
+      const offset = Math.sin(x * 0.05 + time * 0.004 + i) * amplitude;
+      if (x === 0) ctx.moveTo(x, y + offset);
+      else ctx.lineTo(x, y + offset);
+    }
+    ctx.strokeStyle = `hsla(${190 + i * 11}, 85%, 72%, ${0.35})`;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+
+  for (let i = 0; i < 32; i += 1) {
+    const x = (i / 32) * width + Math.sin(time * 0.004 + i) * 30;
+    const y = height * 0.7 + Math.sin(time * 0.01 + i * 1.7) * 30;
+    const radius = 12 + (i % 5) * 8;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${200 + i * 5}, 85%, 75%, ${0.1})`;
+    ctx.fill();
+  }
+}
+
+function drawCandyCrash(time) {
+  const ctx = animatedBackgroundCtx;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "rgba(10, 12, 20, 0.18)";
+  ctx.fillRect(0, 0, width, height);
+
+  for (let i = 0; i < 18; i += 1) {
+    const x = ((i * 97 + time * 0.12) % (width + 40)) - 20;
+    const y = ((i * 53 + time * 0.07) % (height + 40)) - 20;
+    const radius = 18 + (i % 5) * 8;
+    const hue = [40, 175, 215, 290, 330, 95][i % 6];
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${hue}, 85%, 70%, 0.35)`;
+    ctx.fill();
+  }
+
+  ctx.beginPath();
+  for (let i = 0; i < 18; i += 1) {
+    const px = (i * 71 + time * 0.1) % width;
+    const py = height * 0.35 + Math.sin((i + time * 0.01) * 1.5) * 60;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function renderPaperEffect(time) {
+  if (!document.body.classList.contains("paperjs-active")) return;
+  if (activePaperEffect === "meta-balls") drawMetaBalls(time);
+  else if (activePaperEffect === "voronoi") drawVoronoi(time);
+  else if (activePaperEffect === "future-splash") drawFutureSplash(time);
+  else drawCandyCrash(time);
+  paperEffectFrame = requestAnimationFrame(renderPaperEffect);
+}
+
+function activatePaperEffect(effectName) {
+  activePaperEffect = effectName || "meta-balls";
+  seedPaperNodes();
+  document.body.classList.add("paperjs-active");
+  paperThumbs.forEach((button) => {
+    const active = button.dataset.paperEffect === effectName;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  if (paperEffectFrame) cancelAnimationFrame(paperEffectFrame);
+  paperEffectFrame = requestAnimationFrame(renderPaperEffect);
+  playFileEffect(backgroundThumbAudio, "fluttermix.mp3");
+}
+
+backgroundThumbs.forEach((button) => {
+  button.addEventListener("pointerenter", () =>
+    playFileEffect(backgroundThumbAudio, "fluttermix.mp3"),
+  );
+  button.addEventListener("focus", () =>
+    playFileEffect(backgroundThumbAudio, "fluttermix.mp3"),
+  );
+  button.addEventListener("click", () => {
+    const target = button.dataset.bg || defaultBackground;
+    const current = document.body.dataset.bg || defaultBackground;
+    const nextImage = current === target ? defaultBackground : target;
+    setPageBackground(nextImage);
+    if (paperEffectFrame) cancelAnimationFrame(paperEffectFrame);
+    document.body.classList.remove("paperjs-active");
+    playFileEffect(backgroundThumbAudio, "fluttermix.mp3");
+  });
+});
+
+paperThumbs.forEach((button) => {
+  button.addEventListener("pointerenter", () =>
+    playFileEffect(backgroundThumbAudio, "fluttermix.mp3"),
+  );
+  button.addEventListener("focus", () =>
+    playFileEffect(backgroundThumbAudio, "fluttermix.mp3"),
+  );
+  button.addEventListener("click", () =>
+    activatePaperEffect(button.dataset.paperEffect || "meta-balls"),
+  );
+});
+
+setPageBackground(defaultBackground);
+resizePaperCanvas();
+window.addEventListener("resize", resizePaperCanvas);
+activatePaperEffect("meta-balls");
+//END OF:JS DYNAMIC BACKGROUND MOTION ART
+------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------

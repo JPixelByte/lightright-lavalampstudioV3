@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bg2" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#09151b"/>
+      <stop offset="1" stop-color="#1b2b35"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#bg2)" rx="18"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 20L55 0L100 28L85 86L34 96L0 70Z" fill="#73e4d7" fill-opacity="0.32" stroke="#bff7ff" stroke-width="2"/>
+    <path d="M55 0L112 15L146 59L124 116L84 130L62 86Z" fill="#a4d6ff" fill-opacity="0.24" stroke="#dff7ff" stroke-width="2"/>
+    <path d="M112 15L200 22L200 96L146 59Z" fill="#8b7de8" fill-opacity="0.28" stroke="#d0d7ff" stroke-width="2"/>
+    <path d="M0 70L34 96L28 180L0 200Z" fill="#7ed8ff" fill-opacity="0.24" stroke="#d4f8ff" stroke-width="2"/>
+    <path d="M34 96L85 86L124 116L90 200L28 180Z" fill="#f0d17a" fill-opacity="0.28" stroke="#fff2af" stroke-width="2"/>
+    <path d="M124 116L146 59L200 96L200 200L90 200Z" fill="#e3bde8" fill-opacity="0.28" stroke="#f7d7ff" stroke-width="2"/>
+  </g>
+</svg>
