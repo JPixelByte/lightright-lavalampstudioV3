@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bg1" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#162b41"/>
+    </linearGradient>
+    <radialGradient id="blobA" cx="35%" cy="35%" r="60%">
+      <stop offset="0" stop-color="#bff7ff"/>
+      <stop offset="0.45" stop-color="#7ae6d4"/>
+      <stop offset="1" stop-color="#2f7ea9"/>
+    </radialGradient>
+    <radialGradient id="blobB" cx="35%" cy="35%" r="60%">
+      <stop offset="0" stop-color="#ffe8a8"/>
+      <stop offset="0.45" stop-color="#f2c678"/>
+      <stop offset="1" stop-color="#b57935"/>
+    </radialGradient>
+    <radialGradient id="blobC" cx="35%" cy="35%" r="60%">
+      <stop offset="0" stop-color="#f4d7ff"/>
+      <stop offset="0.5" stop-color="#c18af6"/>
+      <stop offset="1" stop-color="#5d3d8f"/>
+    </radialGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#bg1)" rx="18"/>
+  <g opacity="0.96">
+    <circle cx="58" cy="70" r="38" fill="url(#blobA)"/>
+    <circle cx="114" cy="52" r="42" fill="url(#blobB)"/>
+    <circle cx="138" cy="118" r="45" fill="url(#blobC)"/>
+    <circle cx="74" cy="126" r="40" fill="url(#blobA)"/>
+    <circle cx="162" cy="78" r="30" fill="url(#blobB)"/>
+  </g>
+  <path d="M18 150c24-16 52-25 83-26 36-2 64 9 94 30v26H18z" fill="#7ce3e3" opacity="0.22"/>
+</svg>

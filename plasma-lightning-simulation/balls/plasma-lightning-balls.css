@@ -1,0 +1,155 @@
+.special-fx-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 10px;
+  border: 2px solid #090a0d;
+  border-radius: 10px;
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.special-fx-mode-switch:hover,
+.special-fx-mode-switch:focus-visible {
+  background: rgba(var(--accent-rgb), 0.14);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.16);
+}
+
+.special-fx-mode-switch:hover {
+  transform: scale(1.02);
+}
+
+.special-fx-mode-switch:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.75);
+  outline-offset: 2px;
+}
+
+.plasma-lightning-mode-switch[aria-checked="true"] .plasma-lightning-mode-lamp {
+  opacity: 0.55;
+}
+
+.plasma-lightning-mode-switch[aria-checked="true"] .plasma-lightning-mode-atom {
+  opacity: 1;
+}
+
+.special-fx-mode-switch .plasma-lightning-mode-lamp,
+.special-fx-mode-switch .plasma-lightning-mode-atom {
+  display: none;
+}
+
+.special-fx-mode-switch .plasma-lightning-mode-knob {
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.special-fx-mode-switch .plasma-lightning-mode-knob::after {
+  content: "🌙";
+}
+
+.special-fx-mode-switch[aria-checked="true"] .plasma-lightning-mode-knob {
+  left: calc(100% - 1.35rem - 0.18rem);
+}
+
+.special-fx-mode-switch[aria-checked="true"] .plasma-lightning-mode-knob::after {
+  content: "☀️";
+}
+
+.plasma-lightning-mode-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.plasma-lightning-mode-switch:disabled:hover {
+  transform: none;
+}
+
+.settings .special-fx-mode-switch {
+  border-color: #090a0d;
+}
+
+.lamp-only-settings[hidden],
+.physics-mode-controls[hidden],
+.plasma-fx-settings[hidden] {
+  display: none !important;
+}
+
+.plasma-fx-settings {
+  margin-top: 12px;
+}
+
+.fx-mood-swatch {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  box-shadow: 0 0 5px currentColor;
+}
+
+.plasma-fx-audio-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 9px;
+  background: rgba(var(--accent-rgb), 0.06);
+  color: var(--text);
+  font-size: 0.78rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.plasma-fx-audio-toggle[aria-pressed="true"] {
+  border-color: rgba(var(--accent-rgb), 0.75);
+  background: rgba(var(--accent-rgb), 0.16);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.12);
+}
+
+.plasma-fx-audio-toggle:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.75);
+  outline-offset: 2px;
+}
+
+.plasma-fx-audio-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.plasma-fx-audio-toggle[hidden] {
+  display: none;
+}
+
+.plasma-lightning-canvas {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.app[data-renderer="plasma"] #lampCanvas,
+.app[data-renderer="lightning"] #lampCanvas {
+  visibility: hidden;
+}
+
+.app[data-renderer="plasma"] .stage,
+.app[data-renderer="lightning"] .stage {
+  touch-action: none;
+}
+
+.app[data-renderer="plasma"] #lampPowerToggle,
+.app[data-renderer="lightning"] #lampPowerToggle {
+  visibility: hidden;
+  pointer-events: none;
+}

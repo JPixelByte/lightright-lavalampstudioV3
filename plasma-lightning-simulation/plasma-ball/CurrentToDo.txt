@@ -1,0 +1,48 @@
+
+1:To transform the default lavalamp to look more like the physics simulation lavalamp with
+the crisp and clean defining stroke borders, and cleaner cap.
+
+2: In default LL mode, the cap edge needs to also be in front of the lavalamp.
+The tube is going into the cap, which doesn't look real.
+
+3:Create a techgrapple looking 'Present' menu with a variety of different tubes, which when clicked
+will replace the existing one on screen.
+
+4:The DAT GUI should have a Present Menu button, which will open up a Modal.
+
+5:The DAT GUI Menu Option bar should contain another Toggle Switch to have a 
+Lighting Tube or a  Plasma Ball Tube, which is off by default.
+
+6:There would be a higly stylish checkbox which when clicked would activate the Toggle switch button,
+which in turn would then allow the user to toggle between the Lightning Mode and Plasma Ball mode.
+When the user clicks the checkbox again, the default Lavalamp Tube will return. 
+
+7: The title should allow a GSAP goo-rollover to transform the tile text to dripping lavalava.
+
+8: Three different Icons in the Option Menu to allow static background images and background motion graphics
+like we have in the scientificexperiment:
+
+D:\Captain\New Computer\2026\The Sciences\The Science Experiment\periodic-table.html
+
+9:All of this needs to be mobile,  iPad and Laptop  responsive, looking great.
+
+Plasma Ball Resources:
+Credits:
+plasma ball icons:
+icon8
+Chris Pattle: JS and HTML
+plasma-ball-js.html
+https://github.com/pattle/plasma-ball/blob/master/index.html
+
+Jimmy Hanh: HTML and CSS
+plasma-ball.html, plasma-ball.css
+https://github.com/jimmyhanh/Plasma-ball/blob/main/ball.html
+
+Lightning Ball Resources:
+
+
+
+
+
+
+
