@@ -1,5 +1,10 @@
 # 💄✨ Light Right — Lava Lamp Studio
 
+🚨📢IMPORTANT NOTE:
+The Fluid Dynamic Effects- Fluid Effects is not complete. I include the Button Toggle Switch but it contains no functionality yet.
+The test.html page contains the start of a 'Preset - Shell Library' , but this is not close to being ready.
+
+
 A little digital lava lamp to make your screen feel more mellow. 🟣🫧  
 Choose a lamp shape, tune the colors and motion, add playful dock graphics to the lamp, and listen to your own music.
 
