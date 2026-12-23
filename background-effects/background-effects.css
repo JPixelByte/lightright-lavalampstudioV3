@@ -109,13 +109,16 @@
   box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.65);
 }
 
-/* .background-effects-toggle[aria-checked="true"] .background-effects-toggle-track::after,
-.background-effects-earth-toggle[aria-checked="true"] .background-effects-earth-toggle-track::after,
-.background-effects-fluid-toggle[aria-checked="true"] .background-effects-fluid-toggle-track::after {
+.background-effects-toggle[aria-checked="true"]
+  .background-effects-toggle-track::after,
+.background-effects-earth-toggle[aria-checked="true"]
+  .background-effects-earth-toggle-track::after,
+.background-effects-fluid-toggle[aria-checked="true"]
+  .background-effects-fluid-toggle-track::after {
   transform: translateX(18px);
   background: var(--accent);
   box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.65);
-} */
+}
 
 .background-effect-hover-particle {
   position: fixed;
@@ -129,10 +132,13 @@
 .background-effects-earth-sound-toggle {
   margin-bottom: 8px;
 }
+.background-effects-fluid-sound-toggle {
+  margin-bottom: 8px;
+}
 
 .background-effects-grid,
 .background-earth-effects-grid,
-.background-effects-fluid-toggle-grid {
+.background-fluid-effects-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
@@ -141,7 +147,7 @@
 
 .background-effects-grid[hidden],
 .background-earth-effects-grid[hidden],
-.background-effects-fluid-toggle-grid[hidden] {
+.background-fluid-effects-grid[hidden] {
   display: none;
 }
 
@@ -182,7 +188,8 @@
   border-color: rgba(var(--accent-rgb), 0.55);
 }
 .background-effect-button:focus-visible,
-.background-earth-effect-button:focus-visible {
+.background-earth-effect-button:focus-visible,
+.background-fluid-effect-button:focus-visible {
   border-color: rgba(var(--accent-rgb), 0.55);
   outline: none;
 }
