@@ -4,6 +4,20 @@
 The Fluid Dynamic Effects- Fluid Effects is not complete. I included the Button Toggle Switch but it contains no functionality yet.
 The test.html page contains the start of a 'Preset - Shell Library' , but this is not close to being ready.
 
+I am testing the waters with loading webpage effects into the lava-lamp page itself, and having a click event which redirects the viewer back to lava-lamp page.
+I would like to put the Fluid Effects into the exact geometry of the lava-lamp.
+
+Known bugs: At times, the two available effects partially working out of the three total sometimes keeps firing off, even when the viewer does not directly click the actual icon.
+Fortunately, it doesn't last long, and from what I have determined from what has happened to me, once an effect other than those two are activate, that bug no longer happens.
+Am hoping to get this solved soon. It really should happen, because the script happens from the external file. And once it is removed, I would like to think, it remains gone.
+   <script>
+        document.addEventListener("click", () => {
+            window.location.href = "../lavalamp.html";
+        });
+    </script>
+
+The coded metaphoric humor of the day: What Happens in Vegas-Doesn't Stay in Vegas!
+
 
 A little digital lava lamp to make your screen feel more mellow. 🟣🫧  
 Choose a lamp shape, tune the colors and motion, add playful dock graphics to the lamp, and listen to your own music.
