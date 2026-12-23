@@ -2810,6 +2810,7 @@
 
     cosmicToggle.setAttribute("aria-checked", String(cosmicActive));
     earthToggle.setAttribute("aria-checked", String(earthActive));
+    fluidToggle.setAttribute("aria-checked", String(fluidActive));
 
     cosmicGrid.hidden = !cosmicActive;
     cosmicSound.hidden = !cosmicActive;
@@ -2938,7 +2939,7 @@
     const controls = document.createElement("section");
     controls.className = "background-effects-controls";
     controls.innerHTML = `
-      <div class="section-label">✨Background Effects</div>
+      <div class="section-label">✨Cosmic Effects</div>
       <button class="background-effects-toggle" type="button" role="switch" aria-checked="false">
         <span class="background-effects-toggle-track" aria-hidden="true"></span>
         <span>☄️Cosmic Effect</span>
@@ -2978,7 +2979,7 @@
         <span>Fluid sound: off</span>
         </button>
 
-       <div class="background-fluid-effects-grid"></div>
+       <div class="background-fluid-effects-grid" hidden></div>
      
     `;
     host.appendChild(controls);
@@ -2993,6 +2994,10 @@
     );
     const earthSoundToggle = controls.querySelector(
       ".background-effects-earth-sound-toggle",
+    );
+
+    const fluidToggle = controls.querySelector(
+      ".background-effects-fluid-toggle",
     );
 
     const fluidSoundToggle = controls.querySelector(
@@ -3139,16 +3144,31 @@
 
     addHoverBurst(toggle);
     addHoverBurst(earthToggle);
+    fluidToggle.addEventListener("click", () => {
+      activeCategory = activeCategory === "fluid" ? null : "fluid";
+      enabled = activeCategory !== null;
+
+      fluidToggleAudio.currentTime = 0;
+      fluidToggleAudio.play().catch((error) => {
+        console.warn("Unable to play fluid effect toggle sound.", error);
+      });
+
+      save();
+      syncControls(toggle, grid);
+    });
+
+    fluidSoundToggle.addEventListener("click", () => {
+      if (!enabled || activeCategory !== "fluid") return;
+
+      fluidSoundEnabled = !fluidSoundEnabled;
+      fluidToggleAudio.currentTime = 0;
+      fluidToggleAudio.play().catch((error) => {
+        console.warn("Unable to play fluid sound toggle effect.", error);
+      });
+
+      syncControls(toggle, grid);
+    });
   }
-  // fluidToggle.addEventListener("click", () => {
-  //   if (!enabled) return;
-  //   fluidSoundEnabled = !fluidSoundEnabled;
-  //   fluidToggleAudio.currentTime = 0;
-  //   fluidToggleAudio.play().catch((error) => {
-  //     console.warn("Unable to play fluid sound toggle effect.", error);
-  //   });
-  //   syncControls(toggle, grid);
-  // });
 
   let hoverParticleLayer = null;
 
