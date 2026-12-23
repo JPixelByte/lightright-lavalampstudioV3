@@ -18,10 +18,15 @@
     ["volcanic-eruption", "Volcanic Eruption"],
     ["water-wave", "Tsunami Flooding"],
   ];
+  const FLUIDEFFECTS = [
+    ["fluid-aquarium", "Fluid Aquarium"],
+    ["fluid-dynamics", "Fluid Goo"],
+    ["fluid-wave", "Fluid Splash"],
+  ];
 
   const storageKey = "lavalamp-background-effect";
 
-  let activeCategory = null; // "cosmic", "earth", or null
+  let activeCategory = null; // "cosmic", "earth", fluiddynamics or null
 
   let enabled = false;
   //let selected = "night-stars";
@@ -66,7 +71,12 @@
 
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-    if (saved && EFFECTS && EARTHEFFECTS.some(([id]) => id === saved.selected))
+    if (
+      saved &&
+      EFFECTS &&
+      EARTHEFFECTS &&
+      FLUIDEFFECTS.some(([id]) => id === saved.selected)
+    )
       selected = saved.selected;
   } catch (_) {}
 
@@ -439,6 +449,11 @@
     else if (selected === "volcanic-eruption")
       drawVolcanicEruption(ctx, bounds, time);
     else if (selected === "water-wave") drawTsunamiWave(ctx, bounds, time);
+    // Fluid Dynamics Effects
+    else if (selected === "fluid-aquarium")
+      loadAquariumSimulation(ctx, bounds, time);
+    else if (selected === "fluid-dynamics") loadFluidGoo(ctx, bounds, time);
+    else if (selected === "fluid-wave") loadFluidWave(ctx, bounds, time);
     else drawNightStars(ctx, bounds, time);
     ctx.restore();
   }
@@ -2358,563 +2373,411 @@
     ctx.restore();
   }
 
-  //------------------------------------------------------------------------
-  // let tsunamiStartTime = null;
-
-  // function resetTsunamiAnimation() {
-  //   tsunamiStartTime = null;
-  // }
-
-  // function drawTsunamiWave(ctx, bounds, time) {
-  //   const { left, right, bodyTop, bodyBottom } = bounds;
-  //   const width = right - left;
-  //   const height = bodyBottom - bodyTop;
-  //   if (width <= 0 || height <= 0) return;
-
-  //   if (tsunamiStartTime === null) {
-  //     tsunamiStartTime = time;
-  //   }
-
-  //   const elapsed = Math.max(0, time - tsunamiStartTime);
-  //   const waveDuration = 20;
-  //   const fishDuration = 30;
-  //   const cycleTime = elapsed % (waveDuration + fishDuration);
-  //   const waveProgress = Math.min(1, cycleTime / waveDuration);
-  //   const showFish = cycleTime >= waveDuration;
-  //   const fishTime = Math.max(0, cycleTime - waveDuration);
-
-  //   const clamp01 = (value) => Math.max(0, Math.min(1, value));
-  //   const smoothstep = (value) => {
-  //     const t = clamp01(value);
-  //     return t * t * (3 - 2 * t);
-  //   };
-
-  //   const approach = smoothstep(waveProgress / 0.68);
-  //   // Flood now starts later (0.65) and fills from the very bottom to the very top
-  //   const flood = smoothstep((waveProgress - 0.65) / 0.3);
-
-  //   const horizonY = bodyTop + height * 0.43;
-  //   const beachY = bodyTop + height * 0.72;
-  //   const frontY = horizonY + (beachY - horizonY) * approach;
-  //   const crestHeight = height * (0.015 + approach * 0.28);
-  //   const crestY = frontY - crestHeight;
-  //   // Water surface rises from bodyBottom to bodyTop
-  //   const waterSurfaceY = bodyBottom - flood * (bodyBottom - bodyTop);
-
-  //   // ─── Beach item alpha: fade out as wave arrives, fade back in when water is full ───
-  //   let itemAlpha;
-  //   if (showFish) {
-  //     itemAlpha = 1;
-  //   } else if (waveProgress < 0.45) {
-  //     itemAlpha = 1;
-  //   } else if (waveProgress < 0.62) {
-  //     itemAlpha = 1 - smoothstep((waveProgress - 0.45) / 0.17);
-  //   } else if (waveProgress < 0.95) {
-  //     itemAlpha = 0;
-  //   } else {
-  //     itemAlpha = smoothstep((waveProgress - 0.95) / 0.05);
-  //   }
-
-  //   ctx.save();
-  //   ctx.beginPath();
-  //   ctx.rect(left, bodyTop, width, height);
-  //   ctx.clip();
-
-  //   // Sky, distant ocean, and beach.
-  //   const sky = ctx.createLinearGradient(0, bodyTop, 0, beachY);
-  //   sky.addColorStop(0, "#6bb5cd");
-  //   sky.addColorStop(1, "#dce5d0");
-  //   ctx.fillStyle = sky;
-  //   ctx.fillRect(left, bodyTop, width, height);
-
-  //   const distantSea = ctx.createLinearGradient(0, horizonY, 0, beachY);
-  //   distantSea.addColorStop(0, "#287f9b");
-  //   distantSea.addColorStop(1, "#65b4b5");
-  //   ctx.fillStyle = distantSea;
-  //   ctx.fillRect(left, horizonY, width, bodyBottom - horizonY);
-
-  //   ctx.fillStyle = "#e6c785";
-  //   ctx.fillRect(left, beachY, width, bodyBottom - beachY);
-
-  //   // Distant horizon line.
-  //   ctx.strokeStyle = "rgba(225, 248, 241, 0.65)";
-  //   ctx.lineWidth = Math.max(1, width * 0.004);
-  //   ctx.beginPath();
-  //   ctx.moveTo(left, horizonY);
-  //   ctx.lineTo(right, horizonY);
-  //   ctx.stroke();
-
-  //   // ─── Original beach towels (now with alpha fade) ───
-  //   if (itemAlpha > 0) {
-  //     [
-  //       { x: 0.16, color: "#e96663", angle: 0.055 },
-  //       { x: 0.58, color: "#477fb1", angle: -0.065 },
-  //     ].forEach(({ x, color, angle }, index) => {
-  //       const towelX = left + width * x;
-  //       const towelY = beachY + height * (0.11 + index * 0.035);
-
-  //       ctx.save();
-  //       ctx.globalAlpha = itemAlpha;
-  //       ctx.translate(towelX, towelY);
-  //       ctx.rotate(angle);
-  //       ctx.fillStyle = color;
-  //       ctx.fillRect(0, 0, width * 0.2, height * 0.065);
-  //       ctx.fillStyle = "rgba(255,255,255,0.72)";
-  //       for (let stripe = 1; stripe <= 3; stripe += 1) {
-  //         ctx.fillRect(width * stripe * 0.05, 0, width * 0.012, height * 0.065);
-  //       }
-  //       ctx.restore();
-  //     });
-  //   }
-
-  //   // ─── New beach items: bowls, towel, umbrella (with alpha fade) ───
-  //   if (itemAlpha > 0) {
-  //     ctx.save();
-  //     ctx.globalAlpha = itemAlpha;
-
-  //     // Bowl 1 (terracotta)
-  //     const bowl1X = left + width * 0.35;
-  //     const bowl1Y = beachY + height * 0.14;
-  //     ctx.fillStyle = "#c46a3a";
-  //     ctx.beginPath();
-  //     ctx.ellipse(bowl1X, bowl1Y, width * 0.03, height * 0.018, 0, 0, Math.PI);
-  //     ctx.fill();
-  //     ctx.fillStyle = "#d4845a";
-  //     ctx.beginPath();
-  //     ctx.ellipse(
-  //       bowl1X,
-  //       bowl1Y,
-  //       width * 0.03,
-  //       height * 0.008,
-  //       0,
-  //       0,
-  //       Math.PI * 2,
-  //     );
-  //     ctx.fill();
-
-  //     // Bowl 2 (blue ceramic)
-  //     const bowl2X = left + width * 0.72;
-  //     const bowl2Y = beachY + height * 0.17;
-  //     ctx.fillStyle = "#3a7cbf";
-  //     ctx.beginPath();
-  //     ctx.ellipse(bowl2X, bowl2Y, width * 0.025, height * 0.015, 0, 0, Math.PI);
-  //     ctx.fill();
-  //     ctx.fillStyle = "#5a9adf";
-  //     ctx.beginPath();
-  //     ctx.ellipse(
-  //       bowl2X,
-  //       bowl2Y,
-  //       width * 0.025,
-  //       height * 0.007,
-  //       0,
-  //       0,
-  //       Math.PI * 2,
-  //     );
-  //     ctx.fill();
-
-  //     // Beach towel (green striped)
-  //     const towel3X = left + width * 0.48;
-  //     const towel3Y = beachY + height * 0.19;
-  //     ctx.save();
-  //     ctx.translate(towel3X, towel3Y);
-  //     ctx.rotate(-0.04);
-  //     ctx.fillStyle = "#5cb85c";
-  //     ctx.fillRect(0, 0, width * 0.18, height * 0.055);
-  //     ctx.fillStyle = "rgba(255,255,255,0.6)";
-  //     for (let s = 1; s <= 3; s++) {
-  //       ctx.fillRect(width * s * 0.045, 0, width * 0.01, height * 0.055);
-  //     }
-  //     ctx.restore();
-
-  //     // Umbrella (red canopy, pole)
-  //     const umbX = left + width * 0.85;
-  //     const umbY = beachY + height * 0.08;
-  //     const poleH = height * 0.12;
-  //     ctx.strokeStyle = "#6b4226";
-  //     ctx.lineWidth = Math.max(1.5, width * 0.004);
-  //     ctx.beginPath();
-  //     ctx.moveTo(umbX, umbY + poleH);
-  //     ctx.lineTo(umbX, umbY);
-  //     ctx.stroke();
-  //     ctx.fillStyle = "#e74c3c";
-  //     ctx.beginPath();
-  //     ctx.arc(umbX, umbY, width * 0.04, Math.PI, 0);
-  //     ctx.closePath();
-  //     ctx.fill();
-  //     ctx.fillStyle = "#fff";
-  //     ctx.beginPath();
-  //     ctx.arc(umbX, umbY, width * 0.04, Math.PI, Math.PI * 1.25);
-  //     ctx.lineTo(umbX, umbY);
-  //     ctx.closePath();
-  //     ctx.fill();
-  //     ctx.beginPath();
-  //     ctx.arc(umbX, umbY, width * 0.04, Math.PI * 1.75, Math.PI * 2);
-  //     ctx.lineTo(umbX, umbY);
-  //     ctx.closePath();
-  //     ctx.fill();
-
-  //     ctx.restore(); // restore globalAlpha
-  //   }
-
-  //   // Approaching wave face and full-width curved crest (UNCHANGED).
-  //   if (waveProgress > 0 && flood < 0.98) {
-  //     const waveGradient = ctx.createLinearGradient(
-  //       0,
-  //       crestY,
-  //       0,
-  //       frontY + height * 0.04,
-  //     );
-  //     waveGradient.addColorStop(0, "#baf4ed");
-  //     waveGradient.addColorStop(0.12, "#40bdcd");
-  //     waveGradient.addColorStop(0.55, "#087b9d");
-  //     waveGradient.addColorStop(1, "#064d70");
-
-  //     const sway = Math.sin(elapsed * 1.6) * width * 0.012;
-  //     const peakY = crestY - height * 0.025 * approach;
-
-  //     ctx.fillStyle = waveGradient;
-  //     ctx.beginPath();
-  //     ctx.moveTo(left, frontY);
-  //     ctx.bezierCurveTo(
-  //       left + width * 0.22,
-  //       frontY - crestHeight * 0.28,
-  //       left + width * 0.28 + sway,
-  //       peakY,
-  //       left + width * 0.5,
-  //       crestY,
-  //     );
-  //     ctx.bezierCurveTo(
-  //       left + width * 0.74 - sway,
-  //       peakY,
-  //       left + width * 0.82,
-  //       frontY - crestHeight * 0.25,
-  //       right,
-  //       frontY,
-  //     );
-  //     ctx.lineTo(right, frontY + height * 0.035);
-  //     ctx.quadraticCurveTo(
-  //       left + width * 0.5,
-  //       frontY + height * 0.045,
-  //       left,
-  //       frontY + height * 0.035,
-  //     );
-  //     ctx.closePath();
-  //     ctx.fill();
-
-  //     // Broad, connected foam along the crest.
-  //     ctx.lineCap = "round";
-  //     ctx.lineJoin = "round";
-  //     ctx.strokeStyle = "rgba(235, 255, 247, 0.92)";
-  //     ctx.lineWidth = Math.max(2, width * (0.012 + approach * 0.018));
-  //     ctx.beginPath();
-  //     ctx.moveTo(left, frontY);
-  //     ctx.bezierCurveTo(
-  //       left + width * 0.22,
-  //       frontY - crestHeight * 0.28,
-  //       left + width * 0.28 + sway,
-  //       peakY,
-  //       left + width * 0.5,
-  //       crestY,
-  //     );
-  //     ctx.bezierCurveTo(
-  //       left + width * 0.74 - sway,
-  //       peakY,
-  //       left + width * 0.82,
-  //       frontY - crestHeight * 0.25,
-  //       right,
-  //       frontY,
-  //     );
-  //     ctx.stroke();
-
-  //     ctx.strokeStyle = "rgba(178, 247, 239, 0.82)";
-  //     ctx.lineWidth = Math.max(1, width * 0.008);
-  //     ctx.beginPath();
-  //     ctx.moveTo(left, frontY + height * 0.012);
-  //     ctx.bezierCurveTo(
-  //       left + width * 0.25,
-  //       frontY - crestHeight * 0.12,
-  //       left + width * 0.38 + sway,
-  //       crestY + height * 0.018,
-  //       left + width * 0.5,
-  //       crestY + height * 0.012,
-  //     );
-  //     ctx.bezierCurveTo(
-  //       left + width * 0.7 - sway,
-  //       crestY + height * 0.025,
-  //       left + width * 0.84,
-  //       frontY - crestHeight * 0.08,
-  //       right,
-  //       frontY + height * 0.012,
-  //     );
-  //     ctx.stroke();
-  //   }
-
-  //   // Five birds (UNCHANGED).
-  //   if (waveProgress < 0.78) {
-  //     const birds = [
-  //       { start: 0.12, speed: 0.045, dir: 1, y: 0.19, scale: 0.8 },
-  //       { start: 0.35, speed: 0.032, dir: -1, y: 0.12, scale: 1.0 },
-  //       { start: 0.57, speed: 0.052, dir: 1, y: 0.25, scale: 0.7 },
-  //       { start: 0.78, speed: 0.038, dir: -1, y: 0.16, scale: 0.9 },
-  //       { start: 0.93, speed: 0.028, dir: 1, y: 0.29, scale: 0.65 },
-  //     ];
-
-  //     birds.forEach((bird, index) => {
-  //       const travel =
-  //         (((bird.start + bird.dir * bird.speed * elapsed) % 1) + 1) % 1;
-  //       const x = left + width * (0.04 + travel * 0.92);
-  //       const y =
-  //         bodyTop +
-  //         height * bird.y +
-  //         Math.sin(elapsed * 1.3 + index) * height * 0.008;
-  //       const span = width * 0.025 * bird.scale;
-
-  //       ctx.strokeStyle = "rgba(45, 58, 60, 0.82)";
-  //       ctx.lineWidth = Math.max(1, width * 0.004 * bird.scale);
-  //       ctx.lineCap = "round";
-  //       ctx.beginPath();
-  //       ctx.moveTo(x - span, y);
-  //       ctx.quadraticCurveTo(x - span * 0.45, y - height * 0.012, x, y);
-  //       ctx.quadraticCurveTo(x + span * 0.45, y - height * 0.012, x + span, y);
-  //       ctx.stroke();
-  //     });
-  //   }
-
-  //   // Opaque flood layer — now fills from the VERY BOTTOM to the VERY TOP.
-  //   if (flood > 0) {
-  //     const floodGradient = ctx.createLinearGradient(
-  //       0,
-  //       waterSurfaceY,
-  //       0,
-  //       bodyBottom,
-  //     );
-  //     floodGradient.addColorStop(0, "#38b9c8");
-  //     floodGradient.addColorStop(0.45, "#08799d");
-  //     floodGradient.addColorStop(1, "#063c68");
-  //     ctx.fillStyle = floodGradient;
-  //     ctx.fillRect(left, waterSurfaceY, width, bodyBottom - waterSurfaceY);
-  //   }
-
-  //   // ─── Floating beach items in the flood water ───
-  //   if (showFish) {
-  //     const floatItems = [
-  //       {
-  //         type: "bowl",
-  //         color: "#c46a3a",
-  //         innerColor: "#d4845a",
-  //         start: 0.2,
-  //         speed: 0.018,
-  //         dir: 1,
-  //         yBase: 0.42,
-  //         bobAmp: 0.012,
-  //         bobFreq: 1.1,
-  //         wobble: 0.03,
-  //       },
-  //       {
-  //         type: "bowl",
-  //         color: "#3a7cbf",
-  //         innerColor: "#5a9adf",
-  //         start: 0.65,
-  //         speed: 0.025,
-  //         dir: -1,
-  //         yBase: 0.55,
-  //         bobAmp: 0.015,
-  //         bobFreq: 0.9,
-  //         wobble: 0.025,
-  //       },
-  //       {
-  //         type: "towel",
-  //         color: "#5cb85c",
-  //         start: 0.45,
-  //         speed: 0.014,
-  //         dir: 1,
-  //         yBase: 0.48,
-  //         bobAmp: 0.01,
-  //         bobFreq: 1.4,
-  //         wobble: 0.02,
-  //       },
-  //       {
-  //         type: "umbrella",
-  //         color: "#e74c3c",
-  //         start: 0.8,
-  //         speed: 0.02,
-  //         dir: -1,
-  //         yBase: 0.38,
-  //         bobAmp: 0.018,
-  //         bobFreq: 0.8,
-  //         wobble: 0.04,
-  //       },
-  //     ];
-
-  //     floatItems.forEach((item) => {
-  //       const travel =
-  //         (((item.start + item.dir * item.speed * fishTime) % 1) + 1) % 1;
-  //       const ix = left + width * (0.05 + travel * 0.9);
-  //       const iy =
-  //         bodyTop +
-  //         height * item.yBase +
-  //         Math.sin(fishTime * item.bobFreq) * height * item.bobAmp;
-  //       const rot = Math.sin(fishTime * item.wobble * 10) * 0.15;
-
-  //       ctx.save();
-  //       ctx.translate(ix, iy);
-  //       ctx.rotate(rot);
-
-  //       if (item.type === "bowl") {
-  //         const bw = width * 0.028;
-  //         const bh = height * 0.016;
-  //         ctx.fillStyle = item.color;
-  //         ctx.beginPath();
-  //         ctx.ellipse(0, 0, bw, bh, 0, 0, Math.PI);
-  //         ctx.fill();
-  //         ctx.fillStyle = item.innerColor;
-  //         ctx.beginPath();
-  //         ctx.ellipse(0, 0, bw, bh * 0.4, 0, 0, Math.PI * 2);
-  //         ctx.fill();
-  //       } else if (item.type === "towel") {
-  //         const tw = width * 0.14;
-  //         const th = height * 0.04;
-  //         ctx.fillStyle = item.color;
-  //         ctx.fillRect(-tw / 2, -th / 2, tw, th);
-  //         ctx.fillStyle = "rgba(255,255,255,0.55)";
-  //         for (let s = 1; s <= 3; s++) {
-  //           ctx.fillRect(-tw / 2 + tw * s * 0.25, -th / 2, width * 0.008, th);
-  //         }
-  //       } else if (item.type === "umbrella") {
-  //         const ur = width * 0.032;
-  //         const poleH = height * 0.08;
-  //         ctx.strokeStyle = "#6b4226";
-  //         ctx.lineWidth = Math.max(1.5, width * 0.003);
-  //         ctx.beginPath();
-  //         ctx.moveTo(0, ur);
-  //         ctx.lineTo(0, ur - poleH);
-  //         ctx.stroke();
-  //         ctx.fillStyle = item.color;
-  //         ctx.beginPath();
-  //         ctx.arc(0, ur - poleH, ur, Math.PI, 0);
-  //         ctx.closePath();
-  //         ctx.fill();
-  //         ctx.fillStyle = "#fff";
-  //         ctx.beginPath();
-  //         ctx.arc(0, ur - poleH, ur, Math.PI, Math.PI * 1.25);
-  //         ctx.lineTo(0, ur - poleH);
-  //         ctx.closePath();
-  //         ctx.fill();
-  //         ctx.beginPath();
-  //         ctx.arc(0, ur - poleH, ur, Math.PI * 1.75, Math.PI * 2);
-  //         ctx.lineTo(0, ur - poleH);
-  //         ctx.closePath();
-  //         ctx.fill();
-  //       }
-
-  //       ctx.restore();
-  //     });
-  //   }
-
-  //   // Fish (original 5 + 3 extra) — UNCHANGED.
-  //   if (showFish) {
-  //     for (let i = 0; i < 5; i += 1) {
-  //       const seed = (i * 9301 + 49297) % 233280;
-  //       const random = seed / 233280;
-  //       const direction = i % 2 === 0 ? 1 : -1;
-  //       const speed = 0.025 + random * 0.035;
-  //       const startX = random;
-  //       const travel = (((startX + direction * speed * fishTime) % 1) + 1) % 1;
-  //       const fishX = left + width * (0.07 + travel * 0.86);
-  //       const fishY =
-  //         bodyTop +
-  //         height * (0.3 + (i % 3) * 0.13) +
-  //         Math.sin(fishTime * (1.2 + random) + i * 2.2) * height * 0.014;
-  //       const fishSize = width * (0.035 + random * 0.015);
-
-  //       ctx.fillStyle = ["#ffd166", "#ff7b72", "#8de0d0", "#f7a8d8", "#f3a45d"][
-  //         i
-  //       ];
-  //       ctx.beginPath();
-  //       ctx.ellipse(fishX, fishY, fishSize, fishSize * 0.48, 0, 0, Math.PI * 2);
-  //       ctx.fill();
-
-  //       ctx.beginPath();
-  //       ctx.moveTo(fishX - direction * fishSize * 0.75, fishY);
-  //       ctx.lineTo(fishX - direction * fishSize * 1.4, fishY - fishSize * 0.5);
-  //       ctx.lineTo(fishX - direction * fishSize * 1.4, fishY + fishSize * 0.5);
-  //       ctx.closePath();
-  //       ctx.fill();
-  //     }
-
-  //     const extraFish = [
-  //       {
-  //         color: "#a78bfa",
-  //         dir: 1,
-  //         speed: 0.042,
-  //         yBase: 0.62,
-  //         size: 0.032,
-  //         bobFreq: 1.6,
-  //         startX: 0.1,
-  //       },
-  //       {
-  //         color: "#34d399",
-  //         dir: -1,
-  //         speed: 0.018,
-  //         yBase: 0.72,
-  //         size: 0.028,
-  //         bobFreq: 1.0,
-  //         startX: 0.7,
-  //       },
-  //       {
-  //         color: "#fbbf24",
-  //         dir: 1,
-  //         speed: 0.055,
-  //         yBase: 0.35,
-  //         size: 0.025,
-  //         bobFreq: 2.0,
-  //         startX: 0.4,
-  //       },
-  //     ];
-
-  //     extraFish.forEach((f) => {
-  //       const travel = (((f.startX + f.dir * f.speed * fishTime) % 1) + 1) % 1;
-  //       const fx = left + width * (0.05 + travel * 0.9);
-  //       const fy =
-  //         bodyTop +
-  //         height * f.yBase +
-  //         Math.sin(fishTime * f.bobFreq) * height * 0.012;
-  //       const fs = width * f.size;
-
-  //       ctx.fillStyle = f.color;
-  //       ctx.beginPath();
-  //       ctx.ellipse(fx, fy, fs, fs * 0.48, 0, 0, Math.PI * 2);
-  //       ctx.fill();
-
-  //       ctx.beginPath();
-  //       ctx.moveTo(fx - f.dir * fs * 0.75, fy);
-  //       ctx.lineTo(fx - f.dir * fs * 1.4, fy - fs * 0.5);
-  //       ctx.lineTo(fx - f.dir * fs * 1.4, fy + fs * 0.5);
-  //       ctx.closePath();
-  //       ctx.fill();
-  //     });
-  //   }
-
-  //   ctx.restore();
-  // }
-
   //End of: Tsunami Wave Simulation Function
-  //-------------------------------------------------------------------------------
 
   // Start of Fluid Dynamics Simulation Section
-  function loadFluidSimulation() {
+  //Start of: Aquarium Simulation Function
+
+  function loadAquariumSimulation(ctx, bounds, time) {
+    const { left, right, bodyTop, bodyBottom } = bounds;
+    const x = left;
+    const y = bodyTop;
+    const w = right - left;
+    const h = bodyBottom - bodyTop;
+
+    if (!ctx || !(w > 0 && h > 0)) return;
+
+    const t = Number.isFinite(time) ? time : 0;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const easeOut = (v) => 1 - Math.pow(1 - v, 3);
+
+    const fill = easeOut(clamp(t / 5, 0, 1));
+    const waterHeight = h * fill;
+    const waterTop = bodyBottom - waterHeight;
+    const floorY = bodyBottom;
+    const sandHeight = h * 0.15;
+    const sandTop = floorY - sandHeight;
+
+    ctx.save();
+
+    // Clip the aquarium scene to the lamp tube.
+    const radius = Math.min(w * 0.48, 28);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(right, y, right, floorY, radius);
+    ctx.arcTo(right, floorY, x, floorY, radius);
+    ctx.arcTo(x, floorY, x, y, radius);
+    ctx.arcTo(x, y, right, y, radius);
+    ctx.closePath();
+    ctx.clip();
+
+    if (waterHeight > 0) {
+      // Layered water.
+      const water = ctx.createLinearGradient(0, waterTop, 0, floorY);
+      water.addColorStop(0, "rgba(92, 218, 239, 0.78)");
+      water.addColorStop(0.45, "rgba(28, 151, 196, 0.88)");
+      water.addColorStop(1, "rgba(10, 73, 119, 0.96)");
+      ctx.fillStyle = water;
+      ctx.fillRect(x, waterTop, w, waterHeight);
+
+      // Gently moving surface.
+      ctx.beginPath();
+      const amplitude = Math.min(3, w * 0.025);
+      for (let i = 0; i <= 24; i++) {
+        const px = x + (w * i) / 24;
+        const py =
+          waterTop +
+          Math.sin(i * 0.7 + t * 1.6) * amplitude +
+          Math.sin(i * 0.31 - t) * amplitude * 0.45;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "rgba(210, 250, 255, 0.8)";
+      ctx.lineWidth = Math.max(1, w * 0.012);
+      ctx.stroke();
+
+      // Soft light rays.
+      ctx.save();
+      ctx.globalAlpha = 0.11;
+      ctx.fillStyle = "#d9ffff";
+      for (let i = 0; i < 4; i++) {
+        const rayX =
+          x + w * (0.12 + i * 0.24) + Math.sin(t * 0.25 + i) * w * 0.025;
+        ctx.beginPath();
+        ctx.moveTo(rayX, waterTop);
+        ctx.lineTo(rayX + w * 0.12, floorY);
+        ctx.lineTo(rayX + w * 0.23, floorY);
+        ctx.lineTo(rayX + w * 0.08, waterTop);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Sandy seabed, occupying the bottom 15% of the tube.
+      const sand = ctx.createLinearGradient(0, sandTop, 0, floorY);
+      sand.addColorStop(0, "#e2c786");
+      sand.addColorStop(1, "#ae8752");
+      ctx.fillStyle = sand;
+      ctx.fillRect(x, sandTop, w, sandHeight);
+
+      // Gravel scattered over the sand.
+      const gravelColors = [
+        "#d8c79e",
+        "#8c7b69",
+        "#b3a287",
+        "#596b70",
+        "#e1d7bd",
+      ];
+      for (let i = 0; i < 44; i++) {
+        const px = x + ((i * 37 + 11) % Math.max(1, Math.floor(w)));
+        const size = 1.2 + ((i * 13) % 5) * 0.45;
+        ctx.beginPath();
+        ctx.ellipse(
+          px,
+          floorY - size * 0.55,
+          size * 1.5,
+          size * 0.75,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fillStyle = gravelColors[i % gravelColors.length];
+        ctx.fill();
+      }
+
+      // Larger pebbles.
+      const pebbles = [
+        [0.16, 5, "#8b9c96"],
+        [0.37, 4, "#c2ad8c"],
+        [0.67, 6, "#758d91"],
+        [0.86, 4, "#b8b09a"],
+      ];
+      for (const [px, size, color] of pebbles) {
+        const r = (size * w) / 100;
+        ctx.beginPath();
+        ctx.ellipse(
+          x + w * px,
+          floorY - r * 0.55,
+          r * 1.5,
+          r * 0.75,
+          -0.2,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      // Coral roots are embedded inside the sand; branches grow upward.
+      function drawCoral(cx, baseY, coralHeight, spread, color, phase) {
+        ctx.save();
+        ctx.translate(cx, baseY);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = Math.max(2, w * 0.032);
+
+        const sway = Math.sin(t * 1.1 + phase) * w * 0.008;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(
+          sway,
+          -coralHeight * 0.3,
+          -sway,
+          -coralHeight * 0.7,
+          sway * 0.5,
+          -coralHeight,
+        );
+        ctx.stroke();
+
+        const branches = [
+          { start: 0.25, endX: -spread, endY: 0.62 },
+          { start: 0.48, endX: spread * 0.82, endY: 0.78 },
+          { start: 0.68, endX: -spread * 0.72, endY: 0.91 },
+          { start: 0.38, endX: spread * 0.48, endY: 0.48 },
+        ];
+
+        for (const branch of branches) {
+          const startY = -coralHeight * branch.start;
+          const endY = -coralHeight * branch.endY;
+          const endX = branch.endX + sway;
+
+          ctx.beginPath();
+          ctx.moveTo(0, startY);
+          ctx.quadraticCurveTo(endX * 0.35, (startY + endY) * 0.5, endX, endY);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(endX, endY, Math.max(2, w * 0.018), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Keep the coral bases within the sand band, not at the tube edge.
+      const coralBaseY = sandTop + sandHeight * 0.72;
+      drawCoral(x + w * 0.16, coralBaseY, h * 0.12, w * 0.12, "#f07175", 0);
+      drawCoral(x + w * 0.82, coralBaseY, h * 0.11, w * 0.1, "#f3b34f", 2);
+      drawCoral(x + w * 0.52, coralBaseY, h * 0.1, w * 0.09, "#b879da", 4);
+
+      // Small plants rooted in the sand.
+      for (let i = 0; i < 5; i++) {
+        const px = x + w * (0.27 + i * 0.105);
+        const plantHeight = h * 0.045;
+        ctx.beginPath();
+        ctx.moveTo(px, floorY - 2);
+        ctx.quadraticCurveTo(
+          px + Math.sin(t + i) * 3,
+          floorY - plantHeight * 0.55,
+          px + Math.cos(t * 0.8 + i) * 4,
+          floorY - plantHeight,
+        );
+        ctx.strokeStyle = i % 2 ? "#53c98c" : "#8cce69";
+        ctx.lineWidth = Math.max(1.3, w * 0.018);
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      // Seven fish, with varied sizes, speeds, heights, and directions.
+      // Direction controls both travel and which way the fish faces.
+      const fish = [
+        {
+          color: "#ffb342",
+          belly: "#ffe3a6",
+          speed: 0.105,
+          height: 0.25,
+          size: 0.115,
+          phase: 0.05,
+          dir: 1,
+        },
+        {
+          color: "#f26d7d",
+          belly: "#ffd0c5",
+          speed: 0.072,
+          height: 0.48,
+          size: 0.085,
+          phase: 0.25,
+          dir: -1,
+        },
+        {
+          color: "#78e0d0",
+          belly: "#d2fff0",
+          speed: 0.14,
+          height: 0.7,
+          size: 0.072,
+          phase: 0.48,
+          dir: 1,
+        },
+        {
+          color: "#ffd45b",
+          belly: "#fff2b0",
+          speed: 0.09,
+          height: 0.37,
+          size: 0.065,
+          phase: 0.68,
+          dir: -1,
+        },
+        {
+          color: "#a78bfa",
+          belly: "#e2d8ff",
+          speed: 0.115,
+          height: 0.58,
+          size: 0.105,
+          phase: 0.83,
+          dir: 1,
+        },
+        {
+          color: "#ff8c55",
+          belly: "#ffe0bd",
+          speed: 0.08,
+          height: 0.3,
+          size: 0.055,
+          phase: 0.96,
+          dir: -1,
+        },
+        {
+          color: "#55c9ef",
+          belly: "#d4f5ff",
+          speed: 0.125,
+          height: 0.76,
+          size: 0.048,
+          phase: 0.17,
+          dir: 1,
+        },
+      ];
+
+      function drawFish(f, index) {
+        const fishW = Math.max(12, w * f.size);
+        const fishH = fishW * 0.53;
+        const progress = (t * f.speed + f.phase) % 1.25;
+
+        // For left-facing fish, position moves left as progress advances.
+        const travel = f.dir === 1 ? progress - 0.12 : 1.12 - progress;
+        const px = x + w * travel;
+        const swimHeight = Math.max(0, waterHeight - sandHeight);
+        const py =
+          waterTop +
+          swimHeight * f.height +
+          Math.sin(t * (1.1 + index * 0.18) + f.phase) * h * 0.018;
+
+        if (py < waterTop + fishH || py > sandTop - fishH) return;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(f.dir, 1);
+
+        const finBeat = Math.sin(t * 9 + f.phase);
+
+        // Tail fin.
+        ctx.beginPath();
+        ctx.moveTo(-fishW * 0.36, 0);
+        ctx.lineTo(-fishW * 0.64, -fishH * (0.55 + finBeat * 0.12));
+        ctx.lineTo(-fishW * 0.59, fishH * (0.55 + finBeat * 0.12));
+        ctx.closePath();
+        ctx.fillStyle = f.color;
+        ctx.fill();
+
+        // Body.
+        ctx.beginPath();
+        ctx.ellipse(0, 0, fishW * 0.39, fishH * 0.48, 0, 0, Math.PI * 2);
+        const body = ctx.createLinearGradient(0, -fishH, 0, fishH);
+        body.addColorStop(0, f.belly);
+        body.addColorStop(0.5, f.color);
+        body.addColorStop(1, f.color);
+        ctx.fillStyle = body;
+        ctx.fill();
+
+        // Pectoral fin moves gently.
+        ctx.beginPath();
+        ctx.moveTo(-fishW * 0.04, fishH * 0.12);
+        ctx.quadraticCurveTo(
+          fishW * (0.08 + finBeat * 0.04),
+          fishH * 0.65,
+          fishW * 0.2,
+          fishH * 0.16,
+        );
+        ctx.closePath();
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fill();
+
+        // Eye and gill.
+        ctx.beginPath();
+        ctx.arc(
+          fishW * 0.27,
+          -fishH * 0.08,
+          Math.max(1, fishW * 0.035),
+          0,
+          Math.PI * 2,
+        );
+        ctx.fillStyle = "#132d3a";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(fishW * 0.16, 0, fishH * 0.2, -0.8, 0.8);
+        ctx.strokeStyle = "rgba(30, 75, 85, 0.55)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      fish.forEach(drawFish);
+
+      // Bubbles rise through the water.
+      for (let i = 0; i < 7; i++) {
+        const cycle = (t * (0.12 + i * 0.008) + i * 0.17) % 1;
+        const bx =
+          x +
+          w * (0.12 + ((i * 29) % 76) / 100) +
+          Math.sin(t * 1.4 + i) * w * 0.012;
+        const by = floorY - cycle * waterHeight;
+        const r = Math.max(1, w * (0.012 + (i % 3) * 0.003));
+
+        if (by > waterTop + r && by < floorY - r) {
+          ctx.beginPath();
+          ctx.arc(bx, by, r, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(220, 250, 255, 0.62)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(
+            bx - r * 0.3,
+            by - r * 0.3,
+            Math.max(0.5, r * 0.18),
+            0,
+            Math.PI * 2,
+          );
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          ctx.fill();
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  //End of: Aquarium Simulation Function
+
+  //Start of: Fluid Goo Simulation Function
+  function loadFluidGoo(ctx, bounds, time) {
     document.addEventListener("click", () => {
       // window.location.href = "./fluidsimulation/fluidsimulation.html";
       // "https://www.product66.id/portfolio/lightright-lavalampstudio/fluidsimulation/fluidsimulation.html";
     });
   }
+  //End of: Fluid Goo Simulation Function
 
-  function loadWaterWave() {
+  //Start of: Fluid Wave Simulation Function
+  function loadFluidWave(ctx, bounds, time) {
     document.addEventListener("click", () => {
       // window.location.href = "./waterwave-simulation/lavalamp-wave.html";
       // "https://www.product66.id/portfolio/lightright-lavalampstudio/waterwave-simulation/lavalamp-wave.html";
     });
   }
+  //End of: Fluid Wave Simulation Function
 
   // End of Fluid Dynamics Simulation Section
   function syncControls(toggle, grid) {
@@ -2923,9 +2786,13 @@
 
     const cosmicGrid = controls.querySelector(".background-effects-grid");
     const earthGrid = controls.querySelector(".background-earth-effects-grid");
+    const fluidGrid = controls.querySelector(".background-fluid-effects-grid");
     const cosmicToggle = controls.querySelector(".background-effects-toggle");
     const earthToggle = controls.querySelector(
       ".background-effects-earth-toggle",
+    );
+    const fluidToggle = controls.querySelector(
+      ".background-effects-fluid-toggle",
     );
     const cosmicSound = controls.querySelector(
       ".background-effects-cosmic-toggle",
@@ -2933,9 +2800,13 @@
     const earthSound = controls.querySelector(
       ".background-effects-earth-sound-toggle",
     );
+    const fluidSound = controls.querySelector(
+      ".background-effects-fluid-sound-toggle",
+    );
 
     const cosmicActive = activeCategory === "cosmic";
     const earthActive = activeCategory === "earth";
+    const fluidActive = activeCategory === "fluid";
 
     cosmicToggle.setAttribute("aria-checked", String(cosmicActive));
     earthToggle.setAttribute("aria-checked", String(earthActive));
@@ -2944,6 +2815,8 @@
     cosmicSound.hidden = !cosmicActive;
     earthGrid.hidden = !earthActive;
     earthSound.hidden = !earthActive;
+    fluidGrid.hidden = !fluidActive;
+    fluidSound.hidden = !fluidActive;
 
     for (const button of cosmicGrid.querySelectorAll(
       ".background-effect-button",
@@ -2961,8 +2834,17 @@
       button.setAttribute("aria-pressed", String(selectedButton));
     }
 
+    for (const button of fluidGrid.querySelectorAll(
+      ".background-fluid-effect-button",
+    )) {
+      const selectedButton = fluidActive && button.dataset.effect === selected;
+      button.classList.toggle("active", selectedButton);
+      button.setAttribute("aria-pressed", String(selectedButton));
+    }
+
     syncCosmicAudio();
     syncEarthAudio();
+    syncFluidAudio();
   }
 
   function syncEarthAudio() {
@@ -3021,6 +2903,34 @@
     }
   }
 
+  function syncFluidAudio() {
+    const fluidToggle = document.querySelector(
+      ".background-effects-fluid-toggle",
+    );
+    if (fluidToggle) {
+      fluidToggle.setAttribute("aria-pressed", String(fluidSoundEnabled));
+      fluidToggle.setAttribute(
+        "aria-label",
+        `Turn fluid sound ${fluidSoundEnabled ? "off" : "on"}`,
+      );
+      fluidToggle.title = `Turn fluid sound ${fluidSoundEnabled ? "off" : "on"}`;
+      const label = fluidToggle.lastElementChild;
+      if (label)
+        label.textContent = `Fluid sound: ${fluidSoundEnabled ? "on" : "off"}`;
+    }
+
+    if (enabled && fluidSoundEnabled) {
+      if (fluidAudio.paused) {
+        fluidAudio.play().catch((error) => {
+          console.warn("Unable to play fluid background sound.", error);
+        });
+      }
+    } else {
+      fluidAudio.pause();
+      fluidAudio.currentTime = 0;
+    }
+  }
+  //Cosmic Effects, Earth Effects and Fluid Effects Controls
   function injectControls() {
     const host = document.querySelector(".lamp-only-settings");
     if (!host || host.querySelector(".background-effects-controls")) return;
@@ -3053,10 +2963,10 @@
         <span class="plasma-fx-audio-icon" aria-hidden="true">🎵</span>
         <span>Earth sound: off</span>
       </button>
-      
+   
       <div class="background-earth-effects-grid" hidden></div>
-
-      <div class="section-label">💦Fluid Effects</div> 
+ 
+      <div class="section-label">💦Fluid Effects</div>  
       <button class="background-effects-fluid-toggle" type="button" role="switch" aria-checked="false">
         <span class="background-effects-fluid-toggle-track" aria-hidden="true"></span>
         <span>💦Fluid Effects</span> 
@@ -3065,10 +2975,10 @@
       <button class="plasma-fx-audio-toggle background-effects-fluid-sound-toggle" type="button"
         aria-pressed="false" aria-label="Turn fluid sound on" title="Turn fluid sound on" hidden>
         <span class="plasma-fx-audio-icon" aria-hidden="true">🎵</span>
-
         <span>Fluid sound: off</span>
+        </button>
 
-       <div class="background-fluid-effects-grid" hidden></div>
+       <div class="background-fluid-effects-grid"></div>
      
     `;
     host.appendChild(controls);
@@ -3083,6 +2993,10 @@
     );
     const earthSoundToggle = controls.querySelector(
       ".background-effects-earth-sound-toggle",
+    );
+
+    const fluidSoundToggle = controls.querySelector(
+      ".background-effects-fluid-sound-toggle",
     );
     const grid = controls.querySelector(".background-effects-grid");
     for (const [id, name] of EFFECTS) {
@@ -3138,6 +3052,34 @@
         syncControls(toggle, grid);
       });
       earthgrid.appendChild(earthbutton);
+    }
+
+    const fluidgrid = controls.querySelector(".background-fluid-effects-grid");
+    for (const [id, name] of FLUIDEFFECTS) {
+      const fluidbutton = document.createElement("button");
+      fluidbutton.type = "button";
+      fluidbutton.className = "background-fluid-effect-button";
+      fluidbutton.dataset.effect = id;
+      const thumbnail = document.createElement("img");
+      thumbnail.className = "background-effect-thumbnail";
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+      thumbnail.src = moduleUrl
+        ? new URL(`thumbnails/${id}.svg`, moduleUrl).href
+        : `background-effects/thumbnails/${id}.svg`;
+      const label = document.createElement("span");
+      label.className = "background-effect-name";
+      label.textContent = name;
+      fluidbutton.append(thumbnail, label);
+      fluidbutton.setAttribute("aria-pressed", "false");
+      fluidbutton.addEventListener("click", () => {
+        selected = id;
+        activeCategory = "fluid";
+        enabled = true;
+        save();
+        syncControls(toggle, grid);
+      });
+      fluidgrid.appendChild(fluidbutton);
     }
 
     toggle.addEventListener("click", () => {
@@ -3198,6 +3140,15 @@
     addHoverBurst(toggle);
     addHoverBurst(earthToggle);
   }
+  // fluidToggle.addEventListener("click", () => {
+  //   if (!enabled) return;
+  //   fluidSoundEnabled = !fluidSoundEnabled;
+  //   fluidToggleAudio.currentTime = 0;
+  //   fluidToggleAudio.play().catch((error) => {
+  //     console.warn("Unable to play fluid sound toggle effect.", error);
+  //   });
+  //   syncControls(toggle, grid);
+  // });
 
   let hoverParticleLayer = null;
 

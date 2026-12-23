@@ -450,9 +450,10 @@
       drawVolcanicEruption(ctx, bounds, time);
     else if (selected === "water-wave") drawTsunamiWave(ctx, bounds, time);
     // Fluid Dynamics Effects
-    else if (selected === "fluid-aquarium") loadAquariumSimulation();
-    else if (selected === "fluid-dynamics") loadFluidGoo();
-    else if (selected === "fluid-wave") loadFluidWave();
+    else if (selected === "fluid-aquarium")
+      loadAquariumSimulation(ctx, bounds, time);
+    else if (selected === "fluid-dynamics") loadFluidGoo(ctx, bounds, time);
+    else if (selected === "fluid-wave") loadFluidWave(ctx, bounds, time);
     else drawNightStars(ctx, bounds, time);
     ctx.restore();
   }
@@ -2375,26 +2376,408 @@
   //End of: Tsunami Wave Simulation Function
 
   // Start of Fluid Dynamics Simulation Section
+  //Start of: Aquarium Simulation Function
 
-  function loadAquariumSimulation() {
-    document.addEventListener("click", () => {
-      // window.location.href = "./fluidaquarium/fluidaquarium.html";
-      // "https://www.product66.id/portfolio/lightright-lavalampstudio/fluidaquarium/fluidaquarium.html";
-    });
+  function loadAquariumSimulation(ctx, bounds, time) {
+    const { left, right, bodyTop, bodyBottom } = bounds;
+    const x = left;
+    const y = bodyTop;
+    const w = right - left;
+    const h = bodyBottom - bodyTop;
+
+    if (!ctx || !(w > 0 && h > 0)) return;
+
+    const t = Number.isFinite(time) ? time : 0;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const easeOut = (v) => 1 - Math.pow(1 - v, 3);
+
+    const fill = easeOut(clamp(t / 5, 0, 1));
+    const waterHeight = h * fill;
+    const waterTop = bodyBottom - waterHeight;
+    const floorY = bodyBottom;
+    const sandHeight = h * 0.15;
+    const sandTop = floorY - sandHeight;
+
+    ctx.save();
+
+    // Clip the aquarium scene to the lamp tube.
+    const radius = Math.min(w * 0.48, 28);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(right, y, right, floorY, radius);
+    ctx.arcTo(right, floorY, x, floorY, radius);
+    ctx.arcTo(x, floorY, x, y, radius);
+    ctx.arcTo(x, y, right, y, radius);
+    ctx.closePath();
+    ctx.clip();
+
+    if (waterHeight > 0) {
+      // Layered water.
+      const water = ctx.createLinearGradient(0, waterTop, 0, floorY);
+      water.addColorStop(0, "rgba(92, 218, 239, 0.78)");
+      water.addColorStop(0.45, "rgba(28, 151, 196, 0.88)");
+      water.addColorStop(1, "rgba(10, 73, 119, 0.96)");
+      ctx.fillStyle = water;
+      ctx.fillRect(x, waterTop, w, waterHeight);
+
+      // Gently moving surface.
+      ctx.beginPath();
+      const amplitude = Math.min(3, w * 0.025);
+      for (let i = 0; i <= 24; i++) {
+        const px = x + (w * i) / 24;
+        const py =
+          waterTop +
+          Math.sin(i * 0.7 + t * 1.6) * amplitude +
+          Math.sin(i * 0.31 - t) * amplitude * 0.45;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "rgba(210, 250, 255, 0.8)";
+      ctx.lineWidth = Math.max(1, w * 0.012);
+      ctx.stroke();
+
+      // Soft light rays.
+      ctx.save();
+      ctx.globalAlpha = 0.11;
+      ctx.fillStyle = "#d9ffff";
+      for (let i = 0; i < 4; i++) {
+        const rayX =
+          x + w * (0.12 + i * 0.24) + Math.sin(t * 0.25 + i) * w * 0.025;
+        ctx.beginPath();
+        ctx.moveTo(rayX, waterTop);
+        ctx.lineTo(rayX + w * 0.12, floorY);
+        ctx.lineTo(rayX + w * 0.23, floorY);
+        ctx.lineTo(rayX + w * 0.08, waterTop);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Sandy seabed, occupying the bottom 15% of the tube.
+      const sand = ctx.createLinearGradient(0, sandTop, 0, floorY);
+      sand.addColorStop(0, "#e2c786");
+      sand.addColorStop(1, "#ae8752");
+      ctx.fillStyle = sand;
+      ctx.fillRect(x, sandTop, w, sandHeight);
+
+      // Gravel scattered over the sand.
+      const gravelColors = [
+        "#d8c79e",
+        "#8c7b69",
+        "#b3a287",
+        "#596b70",
+        "#e1d7bd",
+      ];
+      for (let i = 0; i < 44; i++) {
+        const px = x + ((i * 37 + 11) % Math.max(1, Math.floor(w)));
+        const size = 1.2 + ((i * 13) % 5) * 0.45;
+        ctx.beginPath();
+        ctx.ellipse(
+          px,
+          floorY - size * 0.55,
+          size * 1.5,
+          size * 0.75,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fillStyle = gravelColors[i % gravelColors.length];
+        ctx.fill();
+      }
+
+      // Larger pebbles.
+      const pebbles = [
+        [0.16, 5, "#8b9c96"],
+        [0.37, 4, "#c2ad8c"],
+        [0.67, 6, "#758d91"],
+        [0.86, 4, "#b8b09a"],
+      ];
+      for (const [px, size, color] of pebbles) {
+        const r = (size * w) / 100;
+        ctx.beginPath();
+        ctx.ellipse(
+          x + w * px,
+          floorY - r * 0.55,
+          r * 1.5,
+          r * 0.75,
+          -0.2,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      // Coral roots are embedded inside the sand; branches grow upward.
+      function drawCoral(cx, baseY, coralHeight, spread, color, phase) {
+        ctx.save();
+        ctx.translate(cx, baseY);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = Math.max(2, w * 0.032);
+
+        const sway = Math.sin(t * 1.1 + phase) * w * 0.008;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(
+          sway,
+          -coralHeight * 0.3,
+          -sway,
+          -coralHeight * 0.7,
+          sway * 0.5,
+          -coralHeight,
+        );
+        ctx.stroke();
+
+        const branches = [
+          { start: 0.25, endX: -spread, endY: 0.62 },
+          { start: 0.48, endX: spread * 0.82, endY: 0.78 },
+          { start: 0.68, endX: -spread * 0.72, endY: 0.91 },
+          { start: 0.38, endX: spread * 0.48, endY: 0.48 },
+        ];
+
+        for (const branch of branches) {
+          const startY = -coralHeight * branch.start;
+          const endY = -coralHeight * branch.endY;
+          const endX = branch.endX + sway;
+
+          ctx.beginPath();
+          ctx.moveTo(0, startY);
+          ctx.quadraticCurveTo(endX * 0.35, (startY + endY) * 0.5, endX, endY);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(endX, endY, Math.max(2, w * 0.018), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Keep the coral bases within the sand band, not at the tube edge.
+      const coralBaseY = sandTop + sandHeight * 0.72;
+      drawCoral(x + w * 0.16, coralBaseY, h * 0.12, w * 0.12, "#f07175", 0);
+      drawCoral(x + w * 0.82, coralBaseY, h * 0.11, w * 0.1, "#f3b34f", 2);
+      drawCoral(x + w * 0.52, coralBaseY, h * 0.1, w * 0.09, "#b879da", 4);
+
+      // Small plants rooted in the sand.
+      for (let i = 0; i < 5; i++) {
+        const px = x + w * (0.27 + i * 0.105);
+        const plantHeight = h * 0.045;
+        ctx.beginPath();
+        ctx.moveTo(px, floorY - 2);
+        ctx.quadraticCurveTo(
+          px + Math.sin(t + i) * 3,
+          floorY - plantHeight * 0.55,
+          px + Math.cos(t * 0.8 + i) * 4,
+          floorY - plantHeight,
+        );
+        ctx.strokeStyle = i % 2 ? "#53c98c" : "#8cce69";
+        ctx.lineWidth = Math.max(1.3, w * 0.018);
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      // Seven fish, with varied sizes, speeds, heights, and directions.
+      // Direction controls both travel and which way the fish faces.
+      const fish = [
+        {
+          color: "#ffb342",
+          belly: "#ffe3a6",
+          speed: 0.105,
+          height: 0.25,
+          size: 0.115,
+          phase: 0.05,
+          dir: 1,
+        },
+        {
+          color: "#f26d7d",
+          belly: "#ffd0c5",
+          speed: 0.072,
+          height: 0.48,
+          size: 0.085,
+          phase: 0.25,
+          dir: -1,
+        },
+        {
+          color: "#78e0d0",
+          belly: "#d2fff0",
+          speed: 0.14,
+          height: 0.7,
+          size: 0.072,
+          phase: 0.48,
+          dir: 1,
+        },
+        {
+          color: "#ffd45b",
+          belly: "#fff2b0",
+          speed: 0.09,
+          height: 0.37,
+          size: 0.065,
+          phase: 0.68,
+          dir: -1,
+        },
+        {
+          color: "#a78bfa",
+          belly: "#e2d8ff",
+          speed: 0.115,
+          height: 0.58,
+          size: 0.105,
+          phase: 0.83,
+          dir: 1,
+        },
+        {
+          color: "#ff8c55",
+          belly: "#ffe0bd",
+          speed: 0.08,
+          height: 0.3,
+          size: 0.055,
+          phase: 0.96,
+          dir: -1,
+        },
+        {
+          color: "#55c9ef",
+          belly: "#d4f5ff",
+          speed: 0.125,
+          height: 0.76,
+          size: 0.048,
+          phase: 0.17,
+          dir: 1,
+        },
+      ];
+
+      function drawFish(f, index) {
+        const fishW = Math.max(12, w * f.size);
+        const fishH = fishW * 0.53;
+        const progress = (t * f.speed + f.phase) % 1.25;
+
+        // For left-facing fish, position moves left as progress advances.
+        const travel = f.dir === 1 ? progress - 0.12 : 1.12 - progress;
+        const px = x + w * travel;
+        const swimHeight = Math.max(0, waterHeight - sandHeight);
+        const py =
+          waterTop +
+          swimHeight * f.height +
+          Math.sin(t * (1.1 + index * 0.18) + f.phase) * h * 0.018;
+
+        if (py < waterTop + fishH || py > sandTop - fishH) return;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.scale(f.dir, 1);
+
+        const finBeat = Math.sin(t * 9 + f.phase);
+
+        // Tail fin.
+        ctx.beginPath();
+        ctx.moveTo(-fishW * 0.36, 0);
+        ctx.lineTo(-fishW * 0.64, -fishH * (0.55 + finBeat * 0.12));
+        ctx.lineTo(-fishW * 0.59, fishH * (0.55 + finBeat * 0.12));
+        ctx.closePath();
+        ctx.fillStyle = f.color;
+        ctx.fill();
+
+        // Body.
+        ctx.beginPath();
+        ctx.ellipse(0, 0, fishW * 0.39, fishH * 0.48, 0, 0, Math.PI * 2);
+        const body = ctx.createLinearGradient(0, -fishH, 0, fishH);
+        body.addColorStop(0, f.belly);
+        body.addColorStop(0.5, f.color);
+        body.addColorStop(1, f.color);
+        ctx.fillStyle = body;
+        ctx.fill();
+
+        // Pectoral fin moves gently.
+        ctx.beginPath();
+        ctx.moveTo(-fishW * 0.04, fishH * 0.12);
+        ctx.quadraticCurveTo(
+          fishW * (0.08 + finBeat * 0.04),
+          fishH * 0.65,
+          fishW * 0.2,
+          fishH * 0.16,
+        );
+        ctx.closePath();
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fill();
+
+        // Eye and gill.
+        ctx.beginPath();
+        ctx.arc(
+          fishW * 0.27,
+          -fishH * 0.08,
+          Math.max(1, fishW * 0.035),
+          0,
+          Math.PI * 2,
+        );
+        ctx.fillStyle = "#132d3a";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(fishW * 0.16, 0, fishH * 0.2, -0.8, 0.8);
+        ctx.strokeStyle = "rgba(30, 75, 85, 0.55)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      fish.forEach(drawFish);
+
+      // Bubbles rise through the water.
+      for (let i = 0; i < 7; i++) {
+        const cycle = (t * (0.12 + i * 0.008) + i * 0.17) % 1;
+        const bx =
+          x +
+          w * (0.12 + ((i * 29) % 76) / 100) +
+          Math.sin(t * 1.4 + i) * w * 0.012;
+        const by = floorY - cycle * waterHeight;
+        const r = Math.max(1, w * (0.012 + (i % 3) * 0.003));
+
+        if (by > waterTop + r && by < floorY - r) {
+          ctx.beginPath();
+          ctx.arc(bx, by, r, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(220, 250, 255, 0.62)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(
+            bx - r * 0.3,
+            by - r * 0.3,
+            Math.max(0.5, r * 0.18),
+            0,
+            Math.PI * 2,
+          );
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          ctx.fill();
+        }
+      }
+    }
+
+    ctx.restore();
   }
-  function loadFluidGoo() {
+
+  //End of: Aquarium Simulation Function
+
+  //Start of: Fluid Goo Simulation Function
+  function loadFluidGoo(ctx, bounds, time) {
     document.addEventListener("click", () => {
-      window.location.href = "./fluidsimulation/fluidsimulation.html";
+      // window.location.href = "./fluidsimulation/fluidsimulation.html";
       // "https://www.product66.id/portfolio/lightright-lavalampstudio/fluidsimulation/fluidsimulation.html";
     });
   }
+  //End of: Fluid Goo Simulation Function
 
-  function loadFluidWave() {
+  //Start of: Fluid Wave Simulation Function
+  function loadFluidWave(ctx, bounds, time) {
     document.addEventListener("click", () => {
-      window.location.href = "./waterwave-simulation/lavalamp-wave.html";
+      // window.location.href = "./waterwave-simulation/lavalamp-wave.html";
       // "https://www.product66.id/portfolio/lightright-lavalampstudio/waterwave-simulation/lavalamp-wave.html";
     });
   }
+  //End of: Fluid Wave Simulation Function
 
   // End of Fluid Dynamics Simulation Section
   function syncControls(toggle, grid) {
