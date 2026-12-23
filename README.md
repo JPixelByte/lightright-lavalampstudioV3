@@ -1,35 +1,19 @@
 # 💄✨ Light Right — Lava Lamp Studio
 
 🚨📢IMPORTANT NOTE:
-The Fluid Dynamic Effects- Fluid Effects is not complete. 
-Handoff: Fluid Toggle and Remaining Fluid Effects
-Current status
-The Aquarium Simulation is done and renders inside the lava-lamp using the app’s left, right, bodyTop, and bodyBottom bounds.
-The Fluid Effects grid is currently visible, but after clicking another effect it disappears and cannot be reopened.
+The Fluid Dynamic Effects is not complete. 
 
-The Fluid sound control is also unavailable.
-A likely cause is that activeCategory and syncControls() handle "cosmic" and "earth" but not "fluid". This is a hypothesis, not confirmed; the relevant code hasn’t been reviewed yet.
-Next task: fix the Fluid toggle
-Inspect only the relevant snippets—not the whole file:
-
-activeCategory state declaration
-Fluid switch markup/creation and click handler
-syncControls()
-Fluid sound-toggle handler
-A working Cosmic or Earth switch handler for comparison
-The Fluid switch should activate/deactivate the Fluid category, and syncControls() should show the Fluid grid and sound control when that category is active. Clicking another category may hide the Fluid grid, but the Fluid switch must still be able to reopen it.
-
-Second stage: Fluid Dynamic Simulation section
 The section will contain Aquarium Simulation | Wave Splash | Fluid Simulation.
 
-🌊Wave Splash
+The Aquarium Simulation is complete.
+🌊Wave Splash: WORKING ON
 The full project folder and files are available.
 Preferred outcome: run it inside the lava-lamp with its existing PaperJS mouse interaction.
 If that isn’t practical, try it as a background-page effect, like the existing motion backgrounds, without disrupting existing page DOM elements.
 The current lavalamp-wave.html has a click event that redirects viewers to lavalamp.html. It sometimes fires unintentionally and reloads the water wave. Prevent that behavior; navigation should not happen from an accidental/general click.
 
 If neither integration option works reliably, loading the wave on its own page is an acceptable fallback.
-💦Fluid Simulation
+💦Fluid Simulation: WORKING ON
 The full project folder and files are available.
 Explore the same integration options as Wave Splash.
 The simulation itself should appear inside the lava-lamp, if feasible, while its complex dat.gui controls remain outside the lamp.
