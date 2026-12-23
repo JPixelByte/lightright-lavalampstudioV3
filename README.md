@@ -1,27 +1,43 @@
 # 💄✨ Light Right — Lava Lamp Studio
 
 🚨📢IMPORTANT NOTE:
-The Fluid Dynamic Effects- Fluid Effects is not complete. I included the Button Toggle Switch but it contains no functionality yet.
-The test.html page contains the start of a 'Preset - Shell Library' , but this is not close to being ready.
+The Fluid Dynamic Effects- Fluid Effects is not complete. 
+Handoff: Fluid Toggle and Remaining Fluid Effects
+Current status
+The Aquarium Simulation is done and renders inside the lava-lamp using the app’s left, right, bodyTop, and bodyBottom bounds.
+The Fluid Effects grid is currently visible, but after clicking another effect it disappears and cannot be reopened.
 
-I am testing the waters with loading webpage effects into the lava-lamp page itself, and having a click event which redirects the viewer back to lava-lamp page.
-I would like to put the Fluid Effects into the exact geometry of the lava-lamp.
+The Fluid sound control is also unavailable.
+A likely cause is that activeCategory and syncControls() handle "cosmic" and "earth" but not "fluid". This is a hypothesis, not confirmed; the relevant code hasn’t been reviewed yet.
+Next task: fix the Fluid toggle
+Inspect only the relevant snippets—not the whole file:
 
-Known bugs: At times, the two available effects partially working out of the three total sometimes keeps firing off. Sadly enough, for a few times even when the viewer does not directly click the actual icon.
-Fortunately, it doesn't last long. From what I have determined from my experience, once an effect other than those two are activated, that bug no longer happens.
-I am hoping to get this solved soon. From my perceptive, it really shouldn't happen, because the script happens from the external file.
+activeCategory state declaration
+Fluid switch markup/creation and click handler
+syncControls()
+Fluid sound-toggle handler
+A working Cosmic or Earth switch handler for comparison
+The Fluid switch should activate/deactivate the Fluid category, and syncControls() should show the Fluid grid and sound control when that category is active. Clicking another category may hide the Fluid grid, but the Fluid switch must still be able to reopen it.
 
-And once it is removed, I would like to think, it remains gone.
-   <script>
-        document.addEventListener("click", () => {
-            window.location.href = "../lavalamp.html";
-        });
-    </script>
-However and nonetheless...
-The coded metaphoric humor of the day: What Happens in Vegas-Doesn't Stay in Vegas!
+Second stage: Fluid Dynamic Simulation section
+The section will contain Aquarium Simulation | Wave Splash | Fluid Simulation.
+
+🌊Wave Splash
+The full project folder and files are available.
+Preferred outcome: run it inside the lava-lamp with its existing PaperJS mouse interaction.
+If that isn’t practical, try it as a background-page effect, like the existing motion backgrounds, without disrupting existing page DOM elements.
+The current lavalamp-wave.html has a click event that redirects viewers to lavalamp.html. It sometimes fires unintentionally and reloads the water wave. Prevent that behavior; navigation should not happen from an accidental/general click.
+
+If neither integration option works reliably, loading the wave on its own page is an acceptable fallback.
+💦Fluid Simulation
+The full project folder and files are available.
+Explore the same integration options as Wave Splash.
+The simulation itself should appear inside the lava-lamp, if feasible, while its complex dat.gui controls remain outside the lamp.
+
+End of: IMPORTANT NOTE
 
 
-A little digital lava lamp to make your screen feel more mellow. 🟣🫧  
+A highly customizable, sophisticated digital lava-lamp to make your screen feel more mellow. 🟣🫧  
 Choose a lamp shape, tune the colors and motion, add playful dock graphics to the lamp, and listen to your own music.
 
 > **🚧 Still in progress:** This project is actively being polished. The look and behavior may change as the lamp continues to evolve.
