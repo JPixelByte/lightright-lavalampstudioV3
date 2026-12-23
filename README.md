@@ -7,15 +7,17 @@ The test.html page contains the start of a 'Preset - Shell Library' , but this i
 I am testing the waters with loading webpage effects into the lava-lamp page itself, and having a click event which redirects the viewer back to lava-lamp page.
 I would like to put the Fluid Effects into the exact geometry of the lava-lamp.
 
-Known bugs: At times, the two available effects partially working out of the three total sometimes keeps firing off, even when the viewer does not directly click the actual icon.
-Fortunately, it doesn't last long, and from what I have determined from what has happened to me, once an effect other than those two are activate, that bug no longer happens.
-Am hoping to get this solved soon. It really should happen, because the script happens from the external file. And once it is removed, I would like to think, it remains gone.
+Known bugs: At times, the two available effects partially working out of the three total sometimes keeps firing off. Sadly enough, for a few times even when the viewer does not directly click the actual icon.
+Fortunately, it doesn't last long. From what I have determined from my experience, once an effect other than those two are activated, that bug no longer happens.
+I am hoping to get this solved soon. From my perceptive, it really shouldn't happen, because the script happens from the external file.
+
+And once it is removed, I would like to think, it remains gone.
    <script>
         document.addEventListener("click", () => {
             window.location.href = "../lavalamp.html";
         });
     </script>
-
+However and nonetheless...
 The coded metaphoric humor of the day: What Happens in Vegas-Doesn't Stay in Vegas!
 
 
