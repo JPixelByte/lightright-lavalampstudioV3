@@ -2906,7 +2906,7 @@
 
   function syncFluidAudio() {
     const fluidToggle = document.querySelector(
-      ".background-effects-fluid-toggle",
+      ".background-effects-fluid-sound-toggle",
     );
     if (fluidToggle) {
       fluidToggle.setAttribute("aria-pressed", String(fluidSoundEnabled));
