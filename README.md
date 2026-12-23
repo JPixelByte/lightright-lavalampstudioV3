@@ -2,24 +2,17 @@
 
 🚨📢IMPORTANT NOTE:
 The Fluid Dynamic Effects is not complete. 
-
 The section will contain Aquarium Simulation | Wave Splash | Fluid Simulation.
-
 The Aquarium Simulation is complete.
+
 🌊Wave Splash: WORKING ON
+💦Fluid Goo: WORKING ON
+
 The full project folder and files are available.
 Preferred outcome: run it inside the lava-lamp with its existing PaperJS mouse interaction.
 If that isn’t practical, try it as a background-page effect, like the existing motion backgrounds, without disrupting existing page DOM elements.
-The current lavalamp-wave.html has a click event that redirects viewers to lavalamp.html. It sometimes fires unintentionally and reloads the water wave. Prevent that behavior; navigation should not happen from an accidental/general click.
 
-If neither integration option works reliably, loading the wave on its own page is an acceptable fallback.
-💦Fluid Simulation: WORKING ON
-The full project folder and files are available.
-Explore the same integration options as Wave Splash.
-The simulation itself should appear inside the lava-lamp, if feasible, while its complex dat.gui controls remain outside the lamp.
-
-End of: IMPORTANT NOTE
-
+# 💄✨ Light Right — Lava Lamp Studio
 
 A highly customizable, sophisticated digital lava-lamp to make your screen feel more mellow. 🟣🫧  
 Choose a lamp shape, tune the colors and motion, add playful dock graphics to the lamp, and listen to your own music.
