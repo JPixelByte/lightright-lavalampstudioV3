@@ -4,8 +4,17 @@
 
 The section will contain Aquarium Simulation | Wave Splash | Fluid Simulation.
 
-The Aquarium Simulation is complete.|
-🌊Wave Splash & 💦Fluid Goo: WORKING ON
+The Aquarium Simulation is complete.
+
+🌊Wave Splash is almost finished but lacks the exact feel of Future Splash.
+It also requires a mouse icon to give the user the visual clue, they can play around with this.
+Two targeted fixes:
+1a. Cursor — the inside check uses drawing-space bounds which can mismatch canvas pixel space (especially with CSS scaling on a parent).
+1b. One possible fix: just check if the pointer is over the canvas element itself.
+2. Gooey mountain → smooth wave — the tension is too low and damping too high, so energy piles up as a blob instead of radiating outward as ripples.
+
+
+💦Fluid Goo: WORKING ON
 Preferred outcome: run it inside the lava-lamp with its existing PaperJS mouse interaction. If that isn’t practical, try it as a background-page effect, like the existing motion backgrounds, without disrupting existing page DOM elements. The current lavalamp-wave.html has a click event that redirects viewers to lavalamp.html. It sometimes fires unintentionally and reloads the water wave.
 Prevent that behavior; navigation should not happen from an accidental/general click.
 
