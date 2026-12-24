@@ -2764,19 +2764,222 @@
   //Start of: Fluid Goo Simulation Function
   function loadFluidGoo(ctx, bounds, time) {
     document.addEventListener("click", () => {
-      // window.location.href = "./fluidsimulation/fluidsimulation.html";
+      window.location.href = "./fluidsimulation/fluidsimulation.html";
       // "https://www.product66.id/portfolio/lightright-lavalampstudio/fluidsimulation/fluidsimulation.html";
     });
   }
   //End of: Fluid Goo Simulation Function
 
   //Start of: Fluid Wave Simulation Function
+
+  //USE THIS JUST IN CASE ALL ELSE FAILS
+  // function loadFluidWave(ctx, bounds, time) {
+  //   document.addEventListener("click", () => {
+  //     window.location.href = "./waterwave-simulation/lavalamp-wave.html";
+  //     // "https://www.product66.id/portfolio/lightright-lavalampstudio/waterwave-simulation/lavalamp-wave.html";
+  //   });
+  // }
+  //---------------------------------------------------------------------------------------------
   function loadFluidWave(ctx, bounds, time) {
-    document.addEventListener("click", () => {
-      // window.location.href = "./waterwave-simulation/lavalamp-wave.html";
-      // "https://www.product66.id/portfolio/lightright-lavalampstudio/waterwave-simulation/lavalamp-wave.html";
-    });
+    const { left, right, bodyTop, bodyBottom } = bounds;
+    const width = right - left;
+    const height = bodyBottom - bodyTop;
+    const canvas = ctx?.canvas;
+
+    if (!ctx || !canvas || width <= 0 || height <= 0) return;
+
+    loadFluidWave.states ??= new WeakMap();
+    let s = loadFluidWave.states.get(canvas);
+
+    const overhang = width * 0.3;
+    const simLeft = left - overhang;
+    const simRight = right + overhang;
+    const count = 61;
+    const restY = bodyTop + height * 0.48;
+
+    if (
+      !s ||
+      s.left !== left ||
+      s.right !== right ||
+      s.top !== bodyTop ||
+      s.bottom !== bodyBottom
+    ) {
+      const points = Array.from({ length: count }, (_, i) => {
+        const x = simLeft + ((simRight - simLeft) * i) / (count - 1);
+        const fixed = i < 2 || i >= count - 2;
+        return { x, y: restY, v: 0, fixed };
+      });
+
+      s = {
+        left,
+        right,
+        top: bodyTop,
+        bottom: bodyBottom,
+        simLeft,
+        simRight,
+        points,
+        pointer: null,
+        transform: null,
+        lastTime: null,
+        lastRenderAt: 0,
+        originalCursor: canvas.style.cursor,
+      };
+
+      const doc = canvas.ownerDocument;
+
+      s.onPointerMove = (event) => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const px = (event.clientX - rect.left) * (canvas.width / rect.width);
+        const py = (event.clientY - rect.top) * (canvas.height / rect.height);
+        let p = { x: px, y: py };
+
+        try {
+          if (s.transform) {
+            const q = new DOMPoint(px, py).matrixTransform(
+              s.transform.inverse(),
+            );
+            p = { x: q.x, y: q.y };
+          }
+        } catch {}
+
+        const inside =
+          p.x >= left && p.x <= right && p.y >= bodyTop && p.y <= bodyBottom;
+
+        s.pointer = inside ? p : null;
+        canvas.style.cursor = inside ? "pointer" : s.originalCursor;
+      };
+
+      s.onPointerLeave = () => {
+        s.pointer = null;
+        canvas.style.cursor = s.originalCursor;
+      };
+
+      doc.addEventListener("pointermove", s.onPointerMove, true);
+      canvas.addEventListener("pointerleave", s.onPointerLeave);
+      loadFluidWave.states.set(canvas, s);
+    }
+
+    s.lastRenderAt = performance.now();
+    s.transform = ctx.getTransform();
+
+    // ── Read power & play state from the actual buttons ──
+    const powerBtn = document.getElementById("lampPowerToggle");
+    const toggleBtn = document.getElementById("lampToggle");
+    const isPowered = powerBtn?.getAttribute("aria-pressed") === "true";
+    const isPlaying = toggleBtn?.getAttribute("aria-pressed") === "true";
+    const active = isPowered && isPlaying;
+
+    const points = s.points;
+    const n = points.length - 1;
+
+    // ── Mouse: stronger velocity injection ──
+    if (active && s.pointer) {
+      let nearest = -1;
+      let nearestDist = Infinity;
+
+      for (let i = 2; i < n - 1; i++) {
+        const d = Math.hypot(
+          points[i].x - s.pointer.x,
+          points[i].y - s.pointer.y,
+        );
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearest = i;
+        }
+      }
+
+      // Wider influence radius, stronger push
+      const radius = height * 0.6;
+      if (nearest >= 0 && nearestDist < radius) {
+        const falloff = 1 - nearestDist / radius; // 1 at center → 0 at edge
+        const target = Math.max(
+          bodyTop + height * 0.08,
+          Math.min(bodyBottom, s.pointer.y),
+        );
+        const push = (target - points[nearest].y) * 0.35 * falloff;
+
+        points[nearest].v += push;
+        if (!points[nearest - 1].fixed) points[nearest - 1].v += push * 0.6;
+        if (!points[nearest + 1].fixed) points[nearest + 1].v += push * 0.6;
+        if (!points[nearest - 2].fixed) points[nearest - 2].v += push * 0.3;
+        if (!points[nearest + 2].fixed) points[nearest + 2].v += push * 0.3;
+      }
+    }
+
+    // ── Physics ──
+    if (active) {
+      const now = Number.isFinite(time) ? time : performance.now();
+      const dt =
+        s.lastTime == null
+          ? 1
+          : Math.max(0.25, Math.min(2, (now - s.lastTime) / 16.67));
+      s.lastTime = now;
+
+      const damping = 0.975; // more viscous → settles faster
+      const tension = 0.08; // slower wave propagation
+      const gravity = 0.003; // gentle pull back to rest
+
+      for (let i = 1; i < count - 1; i++) {
+        const p = points[i];
+        if (p.fixed) continue;
+
+        const l = points[i - 1];
+        const r = points[i + 1];
+
+        const waveAccel = ((l.y + r.y) * 0.5 - p.y) * tension;
+        const gravAccel = (restY - p.y) * gravity;
+
+        p.v = (p.v + waveAccel + gravAccel) * damping;
+        p.y += p.v * dt;
+        p.y = Math.max(bodyTop + height * 0.08, Math.min(bodyBottom, p.y));
+      }
+    } else {
+      s.lastTime = null; // prevents dt spike on resume
+    }
+
+    // ── Render ──
+    ctx.save();
+
+    const radius = Math.min(width * 0.48, 28);
+    ctx.beginPath();
+    ctx.moveTo(left + radius, bodyTop);
+    ctx.arcTo(right, bodyTop, right, bodyBottom, radius);
+    ctx.arcTo(right, bodyBottom, left, bodyBottom, radius);
+    ctx.arcTo(left, bodyBottom, left, bodyTop, radius);
+    ctx.arcTo(left, bodyTop, right, bodyTop, radius);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+
+    for (let i = 0; i < n; i++) {
+      const p0 = points[Math.max(0, i - 1)];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = points[Math.min(n, i + 2)];
+
+      ctx.bezierCurveTo(
+        p1.x + (p2.x - p0.x) / 6,
+        p1.y + (p2.y - p0.y) / 6,
+        p2.x - (p3.x - p1.x) / 6,
+        p2.y - (p3.y - p1.y) / 6,
+        p2.x,
+        p2.y,
+      );
+    }
+
+    ctx.lineTo(simRight, bodyBottom);
+    ctx.lineTo(simLeft, bodyBottom);
+    ctx.closePath();
+    ctx.fillStyle = "#00ccff";
+    ctx.fill();
+
+    ctx.restore();
   }
+
   //End of: Fluid Wave Simulation Function
 
   // End of Fluid Dynamics Simulation Section
