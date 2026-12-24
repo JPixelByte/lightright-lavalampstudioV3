@@ -9,7 +9,7 @@ The Aquarium Simulation is complete.|
 Preferred outcome: run it inside the lava-lamp with its existing PaperJS mouse interaction. If that isn’t practical, try it as a background-page effect, like the existing motion backgrounds, without disrupting existing page DOM elements. The current lavalamp-wave.html has a click event that redirects viewers to lavalamp.html. It sometimes fires unintentionally and reloads the water wave.
 Prevent that behavior; navigation should not happen from an accidental/general click.
 
-If neither integration option works reliably, loading the wave on its own page is an acceptable fallback. The full project folder and files are available. 
+If neither integration option works reliably, loading the wave on its own page is an acceptable fallback. The full project folder and files are available.
 Explore the same integration options as Wave Splash. The simulation itself should appear inside the lava-lamp, if feasible, while its complex dat.gui controls remain outside the lamp.
 
 End of: IMPORTANT NOTE
@@ -158,27 +158,24 @@ https://www.creativecodingclub.com/bundles/creative-coding-cl
 
 🌀 Fluid Simulation:
 
+- Copyright (c) 2017 Pavel Dobryakov
 - dat-gui JavaScript Controller Library
 - http://code.google.com/p/dat-gui
 -
 - Copyright 2011 Data Arts Team, Google Creative Lab
 
 🌊Waterwave: Paper JS:
- * Paper.js v0.22
- *
- * This file is part of Paper.js, a JavaScript Vector Graphics Library,
- * based on Scriptographer.org and designed to be largely API compatible.
- * http://paperjs.org/
- * http://scriptographer.org/
- *
- * Copyright (c) 2011, Juerg Lehni & Jonathan Puckey
- * http://lehni.org/ & http://jonathanpuckey.com/
- *
- * Distributed under the MIT license. See LICENSE file for details.
- *
- * All rights reserved.
 
- What started as a simple lavalamp grew into something far more.
+- This file is part of Paper.js, a JavaScript Vector Graphics Library,
+- based on Scriptographer.org and designed to be largely API compatible.
+- http://paperjs.org/
+- http://scriptographer.org/
+-
+- Copyright (c) 2011, Juerg Lehni & Jonathan Puckey
+- http://lehni.org/ & http://jonathanpuckey.com/
+-
+- Distributed under the MIT license. See LICENSE file for details.
 
- 
+What started as a simple lavalamp grew into something much more.
+
 Shalom 🕊✌ Aleichem
