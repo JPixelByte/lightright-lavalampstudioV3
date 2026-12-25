@@ -2763,22 +2763,211 @@
 
   //Start of: Fluid Goo Simulation Function
   // function loadFluidGoo(ctx, bounds, time) {
-  //   document.addEventListener("click", () => {
-  //     window.location.href = "./fluidsimulation/fluidsimulation.html";
+  //   this.addEventListener("click", () => {
+  //     // window.location.href = "./fluidsimulation/fluidsimulation.html"
   //   });
   // }
+  function loadFluidGoo(ctx, bounds, time) {
+    const { cx, left, right, bodyTop, bodyBottom } = bounds;
+    const width = right - left;
+    const height = bodyBottom - bodyTop;
+    const canvas = ctx?.canvas;
+
+    if (!canvas || width <= 0 || height <= 0) return;
+
+    // Keep persistent state on this canvas, so the function needs no globals.
+    const key = "__lavaFluidGoo";
+    let s = canvas[key];
+
+    if (!s) {
+      s = canvas[key] = {
+        powered: false,
+        playing: true,
+        pointerInside: false,
+        pointerX: cx,
+        pointerY: bodyTop + height * 0.5,
+        lastTime: time,
+        elapsed: 0,
+        powerButton: document.getElementById("lampPowerToggle"),
+        playButton: document.getElementById("lampToggle"),
+      };
+
+      const setPowerUI = () => {
+        const b = s.powerButton;
+        if (!b) return;
+        b.setAttribute("aria-pressed", String(s.powered));
+        b.setAttribute(
+          "aria-label",
+          s.powered ? "Turn lava lamp off" : "Turn lava lamp on",
+        );
+        b.title = s.powered ? "Turn lava lamp off" : "Turn lava lamp on";
+      };
+
+      const setPlayUI = () => {
+        const b = s.playButton;
+        if (!b) return;
+        b.hidden = !s.powered;
+        b.setAttribute("aria-pressed", String(s.playing));
+        b.setAttribute(
+          "aria-label",
+          s.playing ? "Pause lava lamp" : "Play lava lamp",
+        );
+        b.title = s.playing ? "Pause lava lamp" : "Play lava lamp";
+      };
+
+      s.powerButton?.addEventListener("click", () => {
+        s.powered = !s.powered;
+        s.lastTime = NaN; // Avoid a time jump after toggling.
+        setPowerUI();
+        setPlayUI();
+      });
+
+      s.playButton?.addEventListener("click", () => {
+        s.playing = !s.playing;
+        s.lastTime = NaN;
+        setPlayUI();
+      });
+
+      // Convert pointer coordinates from CSS pixels to canvas coordinates.
+      const updatePointer = (event) => {
+        const r = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / r.width;
+        const scaleY = canvas.height / r.height;
+        s.pointerX = (event.clientX - r.left) * scaleX;
+        s.pointerY = (event.clientY - r.top) * scaleY;
+
+        s.pointerInside =
+          s.pointerX >= left &&
+          s.pointerX <= right &&
+          s.pointerY >= bodyTop &&
+          s.pointerY <= bodyBottom;
+
+        canvas.style.cursor = s.pointerInside ? "pointer" : "";
+      };
+
+      canvas.addEventListener("pointermove", updatePointer);
+      canvas.addEventListener("pointerleave", () => {
+        s.pointerInside = false;
+        canvas.style.cursor = "";
+      });
+
+      setPowerUI();
+      setPlayUI();
+    }
+
+    // Advance the simulation clock only while both controls allow it to run.
+    if (Number.isFinite(time)) {
+      if (Number.isFinite(s.lastTime) && s.powered && s.playing) {
+        s.elapsed += Math.max(0, Math.min(0.05, time - s.lastTime));
+      }
+      s.lastTime = time;
+    }
+
+    ctx.save();
+
+    // Keep all drawing inside the lamp's body rectangle.
+    ctx.beginPath();
+    ctx.rect(left, bodyTop, width, height);
+    ctx.clip();
+
+    // Power off is a true black state. Paused while powered keeps the current
+    // composition stable because elapsed time stops advancing.
+    ctx.fillStyle = "#000";
+    ctx.fillRect(left, bodyTop, width, height);
+
+    if (!s.powered) {
+      ctx.restore();
+      return;
+    }
+
+    const t = s.elapsed;
+    const mx = s.pointerX;
+    const my = s.pointerY;
+    const activePointer = s.pointerInside && s.playing;
+    const influence = activePointer ? 1 : 0;
+
+    // Subtle dark base glow.
+    const bg = ctx.createRadialGradient(
+      cx,
+      bodyTop + height * 0.52,
+      0,
+      cx,
+      bodyTop + height * 0.52,
+      width * 0.72,
+    );
+    bg.addColorStop(0, "rgba(18,35,24,0.95)");
+    bg.addColorStop(1, "rgba(0,0,0,1)");
+    ctx.fillStyle = bg;
+    ctx.fillRect(left, bodyTop, width, height);
+
+    // Several soft, overlapping colored blobs form the goo body.
+    const blobs = [
+      { x: 0.38, y: 0.48, rx: 0.22, ry: 0.25, color: [92, 255, 90] },
+      { x: 0.53, y: 0.42, rx: 0.2, ry: 0.19, color: [40, 225, 190] },
+      { x: 0.62, y: 0.58, rx: 0.18, ry: 0.22, color: [178, 90, 255] },
+      { x: 0.31, y: 0.62, rx: 0.16, ry: 0.18, color: [255, 170, 55] },
+      { x: 0.49, y: 0.68, rx: 0.24, ry: 0.15, color: [60, 220, 125] },
+    ];
+
+    ctx.globalCompositeOperation = "screen";
+    ctx.filter = "blur(12px)";
+
+    for (let i = 0; i < blobs.length; i++) {
+      const b = blobs[i];
+      const wobbleX = Math.sin(t * 1.3 + i * 2.1) * width * 0.035;
+      const wobbleY = Math.cos(t * 1.1 + i * 1.7) * height * 0.035;
+      const pullX = (mx - (left + b.x * width)) * influence * 0.1;
+      const pullY = (my - (bodyTop + b.y * height)) * influence * 0.1;
+      const x = left + b.x * width + wobbleX + pullX;
+      const y = bodyTop + b.y * height + wobbleY + pullY;
+      const rx = width * b.rx;
+      const ry = height * b.ry;
+
+      const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+      g.addColorStop(0, `rgba(${b.color.join(",")},0.82)`);
+      g.addColorStop(0.45, `rgba(${b.color.join(",")},0.38)`);
+      g.addColorStop(1, `rgba(${b.color.join(",")},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, Math.sin(t + i) * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.filter = "none";
+    ctx.globalCompositeOperation = "lighter";
+
+    // Curved filaments suggest fluid flow; pointer movement bends them.
+    for (let i = 0; i < 14; i++) {
+      const phase = t * (0.7 + i * 0.025) + i * 0.72;
+      const startX = left + width * (0.18 + (i % 7) * 0.105);
+      const startY = bodyTop + height * (0.25 + Math.floor(i / 7) * 0.48);
+      const drift = Math.sin(phase) * width * 0.09;
+      const bendX = startX + drift + (mx - startX) * influence * 0.13;
+      const bendY =
+        startY +
+        Math.cos(phase * 1.2) * height * 0.12 +
+        (my - startY) * influence * 0.13;
+      const endX = startX + Math.cos(phase * 0.8) * width * 0.16;
+      const endY = startY + Math.sin(phase * 0.9) * height * 0.17;
+      const hue = (105 + i * 23 + t * 24 + (activePointer ? 90 : 0)) % 360;
+
+      ctx.strokeStyle = `hsla(${hue},95%,65%,0.28)`;
+      ctx.lineWidth = Math.max(1, width * (0.006 + (i % 3) * 0.002));
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.quadraticCurveTo(bendX, bendY, endX, endY);
+      ctx.stroke();
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.filter = "none";
+    ctx.restore();
+  }
+
   //End of: Fluid Goo Simulation Function
-
   //Start of: Fluid Wave Simulation Function
+  // ═══════════════════════════════════════════════════════════════════
 
-  //USE THIS JUST IN CASE ALL ELSE FAILS
-  // function loadFluidWave(ctx, bounds, time) {
-  //   document.addEventListener("click", () => {
-  //     window.location.href = "./waterwave-simulation/lavalamp-wave.html";
-  //   });
-  // }
-
-  //version 2:
   function loadFluidWave(ctx, bounds, time) {
     const { left, right, bodyTop, bodyBottom } = bounds;
     const width = right - left;
@@ -3487,7 +3676,6 @@
     }
     injectControls();
   }
-
   const api = {
     isEnabled: () => enabled,
     draw,
