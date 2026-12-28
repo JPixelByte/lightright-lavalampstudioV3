@@ -34,10 +34,10 @@
 
   <!-- Start of: External Fluid Dynamic Link Section -->
   <div class="fluid-dynamic-section" id="fluid-dynamic-section">
-    <a href="fluidsimulation/fluidsimulation.html" rel="noopener noreferrer" target="_blank">
+    <a href="fluidsimulation/fluidsimulation.html" rel="noopener noreferrer" target="_blank" onmouseover="playFluidDynamicAudio()">
       <img src="images/fluidicon.jpg" class="fluid-dynamics-img fd-thumbnail1" id="pavel-do-great" title="Fluid Dynamics Simulation" alt="Fluid Dynamics Simulation" aria-label="Fluid Dynamics Simulation" aria-pressed="false">
       </a>
-    <a href="waterwave-simulation/lavalamp-wave.html" rel="noopener noreferrer" target="_blank">
+    <a href="waterwave-simulation/lavalamp-wave.html" rel="noopener noreferrer" target="_blank" onmouseover="playFluidDynamicAudio()">
       <img src="images/waterwave.png" class="fluid-dynamics-img fd-thumbnail2" id="paperjs" title="Fluid Waterwave Simulation" alt="Fluid Waterwave Simulation" aria-label="Fluid Waterwave Simulation" aria-pressed="false">
       </a>
   </div>
@@ -537,6 +537,16 @@
 
 
   <script>
+
+    const fluidDynamicAudio = new Audio();
+    fluidDynamicAudio.src = "./soundeffects/flitsmall.mp3";
+
+    function playFluidDynamicAudio() {
+       fluidDynamicAudio.currentTime = 0;
+        fluidDynamicAudio.play().catch((error) => {
+         console.warn("Unable to play theme toggle sound.", error);
+      });
+    }
 
     const themeAudio = new Audio();
     themeAudio.src = "./soundeffects/flurrysmall.mp3";
