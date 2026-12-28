@@ -31,11 +31,18 @@
 
 <body>
   <div id="emitter"></div>
-  <!--
-  <div class="wrapper" id="burning-in">
-  <ul><li>Lava Lamp Effect</li></ul>
-  </div> -->
 
+  <!-- Start of: External Fluid Dynamic Link Section -->
+  <div class="fluid-dynamic-section" id="fluid-dynamic-section">
+    <a href="fluidsimulation/fluidsimulation.html" rel="noopener noreferrer" target="_blank">
+      <img src="images/fluidicon.jpg" class="fluid-dynamics-img fd-thumbnail1" id="pavel-do-great" title="Fluid Dynamics Simulation" alt="Fluid Dynamics Simulation" aria-label="Fluid Dynamics Simulation" aria-pressed="false">
+      </a>
+    <a href="waterwave-simulation/lavalamp-wave.html" rel="noopener noreferrer" target="_blank">
+      <img src="images/waterwave.png" class="fluid-dynamics-img fd-thumbnail2" id="paperjs" title="Fluid Waterwave Simulation" alt="Fluid Waterwave Simulation" aria-label="Fluid Waterwave Simulation" aria-pressed="false">
+      </a>
+  </div>
+  <!-- End of: External Fluid Dynamic Link Section -->
+   
   <!-- Start of: Theme Night/Day Toggle Mode -->
   <div class="theme-toggle-switch">
     <button id="theme" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
@@ -51,7 +58,6 @@
 
   <!-- Start of: Water Wave-->
   <!-- The water-wave transition runs on page load; Space and GSAP Developer Tools control its playhead. -->
-
 
   <svg id="water-wave" class="overlay overlay--2" viewBox="0 0 100 100" preserveAspectRatio="none">
 
@@ -163,35 +169,35 @@
 
       <div class="settings-scroll">
         <div class="lamp-only-settings">
-          <div class="section-label">Curated moods</div>
-          <div class="presets">
-            <button class="preset-button" data-preset="aurora">Aurora</button>
-            <button class="preset-button" data-preset="sunset">Sunset</button>
-            <button class="preset-button" data-preset="ocean">Ocean</button>
-          </div>
-          <div class="section-label">Custom moods</div>
-          <div class="custom-moods" id="customMoods" aria-label="Saved custom moods"></div>
-          <button class="save-mood-button" id="saveMood">
-            <i class="fa-solid fa-bookmark" aria-hidden="true"></i> &nbsp; Save current mood
-          </button>
-          <button class="random-button" id="randomize"><i class="fa-solid fa-wand-magic-sparkles"></i> &nbsp; Generate A
-            New Mood</button>
+        <div class="section-label">Curated moods</div>
+        <div class="presets">
+          <button class="preset-button" data-preset="aurora">Aurora</button>
+          <button class="preset-button" data-preset="sunset">Sunset</button>
+          <button class="preset-button" data-preset="ocean">Ocean</button>
+        </div>
+        <div class="section-label">Custom moods</div>
+        <div class="custom-moods" id="customMoods" aria-label="Saved custom moods"></div>
+        <button class="save-mood-button" id="saveMood">
+          <i class="fa-solid fa-bookmark" aria-hidden="true"></i> &nbsp; Save current mood
+        </button>
+        <button class="random-button" id="randomize"><i class="fa-solid fa-wand-magic-sparkles"></i> &nbsp; Generate A
+          New Mood</button>
         </div>
         <!-- Start of: Physics Simulation Mode -->
 
         <div class="physics-mode-controls">
-          <div class="section-label physics-mode-heading">Physics Simulation</div>
-          <button id="physics-mode-switch" class="physics-mode-switch" type="button" role="switch" aria-checked="false"
-            aria-label="Switch to Physics Simulation mode" title="Switch to Paper.js simulation">
-            <span class="physics-mode-track" aria-hidden="true">
-              <span class="physics-mode-icon physics-mode-lamp">🏮</span>
-              <span class="physics-mode-icon physics-mode-atom">🥨</span>
-              <!--🚀🔥🧲💡🔌⚡🥨 -->
-              <span class="physics-mode-knob"></span>
-            </span>
-            <span class="physics-mode-label">Physics Simulation</span>
-          </button>
-          <div class="physics-mode-note">Simulation is isolated; controls coming later</div>
+        <div class="section-label physics-mode-heading">Physics Simulation</div>
+        <button id="physics-mode-switch" class="physics-mode-switch" type="button" role="switch" aria-checked="false"
+          aria-label="Switch to Physics Simulation mode" title="Switch to Paper.js simulation">
+          <span class="physics-mode-track" aria-hidden="true">
+            <span class="physics-mode-icon physics-mode-lamp">🏮</span>
+            <span class="physics-mode-icon physics-mode-atom">🥨</span>
+            <!--🚀🔥🧲💡🔌⚡🥨 -->
+            <span class="physics-mode-knob"></span>
+          </span>
+          <span class="physics-mode-label">Physics Simulation</span>
+        </button>
+        <div class="physics-mode-note">Simulation is isolated; controls coming later</div>
         </div>
 
         <!-- End of: Physics Simulation Mode -->
@@ -215,8 +221,8 @@
           </span>
           <span class="plasma-lightning-mode-label">Plasma Ball / Lightning Ball</span>
         </button>
-        <button id="plasma-fx-audio-toggle" class="plasma-fx-audio-toggle" type="button" aria-pressed="false"
-          aria-label="Turn electricity sound on" title="Turn electricity sound on" hidden>
+        <button id="plasma-fx-audio-toggle" class="plasma-fx-audio-toggle" type="button"
+          aria-pressed="false" aria-label="Turn electricity sound on" title="Turn electricity sound on" hidden>
           <span class="plasma-fx-audio-icon" aria-hidden="true">🎵</span>
           <span>Electricity sound: off</span>
         </button>
@@ -252,55 +258,53 @@
 
 
         <div class="lamp-only-settings">
-          <div class="section-label" style="margin-top:22px">Lamp geometry</div>
-          <div class="control">
-            <div class="control-head"><label for="shape">Vessel silhouette</label></div>
-            <select id="shape">
-              <option value="classic">Classic</option>
-              <option value="tall">Tall</option>
-              <option value="round">Round</option>
-              <option value="tapered">Tapered</option>
-            </select>
-          </div>
+        <div class="section-label" style="margin-top:22px">Lamp geometry</div>
+        <div class="control">
+          <div class="control-head"><label for="shape">Vessel silhouette</label></div>
+          <select id="shape">
+            <option value="classic">Classic</option>
+            <option value="tall">Tall</option>
+            <option value="round">Round</option>
+            <option value="tapered">Tapered</option>
+          </select>
+        </div>
 
-          <div class="section-label">Wax & liquid</div>
-          <div class="control">
-            <div class="control-head"><label for="waxColor">Wax color</label></div>
-            <input id="waxColor" type="color" value="#247bff">
-          </div>
-          <div class="control">
-            <div class="control-head"><label for="liquidColor">Liquid tint</label></div>
-            <input id="liquidColor" type="color" value="#243b73">
-          </div>
-          <div class="control">
-            <div class="control-head"><label for="blobCount">Wax amount</label><span class="value"
-                id="blobCountValue">8</span></div>
-            <input id="blobCount" type="range" min="3" max="14" value="8">
-          </div>
-          <div class="control">
-            <div class="control-head"><label for="blobSize">Blob scale</label><span class="value"
-                id="blobSizeValue">1.0×</span></div>
-            <input id="blobSize" type="range" min=".65" max="3" step=".05" value="1">
-          </div>
+        <div class="section-label">Wax & liquid</div>
+        <div class="control">
+          <div class="control-head"><label for="waxColor">Wax color</label></div>
+          <input id="waxColor" type="color" value="#247bff">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="liquidColor">Liquid tint</label></div>
+          <input id="liquidColor" type="color" value="#243b73">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="blobCount">Wax amount</label><span class="value"
+              id="blobCountValue">8</span></div>
+          <input id="blobCount" type="range" min="3" max="14" value="8">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="blobSize">Blob scale</label><span class="value"
+              id="blobSizeValue">1.0×</span></div>
+          <input id="blobSize" type="range" min=".65" max="3" step=".05" value="1">
+        </div>
 
-          <div class="section-label">Motion & glow</div>
-          <div class="control">
-            <div class="control-head"><label for="speed">Flow speed</label><span class="value"
-                id="speedValue">1.0×</span>
-            </div>
-            <input id="speed" type="range" min=".3" max="2.2" step=".1" value="1">
+        <div class="section-label">Motion & glow</div>
+        <div class="control">
+          <div class="control-head"><label for="speed">Flow speed</label><span class="value" id="speedValue">1.0×</span>
           </div>
-          <div class="control">
-            <div class="control-head"><label for="glow">Ambient glow</label><span class="value"
-                id="glowValue">55%</span>
-            </div>
-            <input id="glow" type="range" min="0" max="100" value="55">
+          <input id="speed" type="range" min=".3" max="2.2" step=".1" value="1">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="glow">Ambient glow</label><span class="value" id="glowValue">55%</span>
           </div>
-          <div class="control">
-            <div class="control-head"><label for="physicsStrength">Physics Goo Strength</label><span class="value"
-                id="physicsStrengthValue">55%</span></div>
-            <input id="physicsStrength" type="range" min="0" max="100" step="5" value="55">
-          </div>
+          <input id="glow" type="range" min="0" max="100" value="55">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="physicsStrength">Physics Goo Strength</label><span class="value"
+              id="physicsStrengthValue">55%</span></div>
+          <input id="physicsStrength" type="range" min="0" max="100" step="5" value="55">
+        </div>
         </div>
       </div>
     </aside>
@@ -358,21 +362,12 @@
           and animate inside the classic/default LavaLamp behind the lava. They do
           not replace or modify the Physics Simulation or Plasma/Lightning modes.</p>
         <div class="help-background-effect-previews" aria-label="Classic LavaLamp background effects">
-          <span class="help-background-effect-preview" title="Asteroid Belt"><img
-              src="background-effects/thumbnails/asteroid-belt.svg" alt="Asteroid Belt thumbnail"></span>
-          <span class="help-background-effect-preview" title="Cosmic Explosion"><img
-              src="background-effects/thumbnails/cosmic-rays.svg" alt="Cosmic Explosion thumbnail"></span>
-          <span class="help-background-effect-preview" title="Imploding Magnetar Star"><img
-              src="background-effects/thumbnails/magnetar.svg" alt="Imploding Magnetar Star thumbnail"></span>
-          <span class="help-background-effect-preview" title="Nighttime Stars"><img
-              src="background-effects/thumbnails/night-stars.svg" alt="Nighttime Stars thumbnail"></span>
-          <span class="help-background-effect-preview" title="Nebula Array"><img
-              src="background-effects/thumbnails/nebula.svg" alt="Nebula Array thumbnail"></span>
-          <span class="help-background-effect-preview" title="Solar Corona Mass Ejection"><img
-              src="background-effects/thumbnails/solar-corona.svg" alt="Solar Corona Mass Ejection thumbnail"></span>
-          <span class="help-background-effect-preview" title="Water Wave"><img
-              src="background-effects/thumbnails/waterwave.png" alt="Water Wave thumbnail"></span>
-
+          <span class="help-background-effect-preview" title="Asteroid Belt"><img src="background-effects/thumbnails/asteroid-belt.svg" alt="Asteroid Belt thumbnail"></span>
+          <span class="help-background-effect-preview" title="Cosmic Explosion"><img src="background-effects/thumbnails/cosmic-rays.svg" alt="Cosmic Explosion thumbnail"></span>
+          <span class="help-background-effect-preview" title="Imploding Magnetar Star"><img src="background-effects/thumbnails/magnetar.svg" alt="Imploding Magnetar Star thumbnail"></span>
+          <span class="help-background-effect-preview" title="Nighttime Stars"><img src="background-effects/thumbnails/night-stars.svg" alt="Nighttime Stars thumbnail"></span>
+          <span class="help-background-effect-preview" title="Nebula Array"><img src="background-effects/thumbnails/nebula.svg" alt="Nebula Array thumbnail"></span>
+          <span class="help-background-effect-preview" title="Solar Corona Mass Ejection"><img src="background-effects/thumbnails/solar-corona.svg" alt="Solar Corona Mass Ejection thumbnail"></span>
         </div>
 
         <h3 class="settings-title">Change a Mood</h3>
@@ -384,75 +379,72 @@
           stops the animated layer. The icons are hidden on mobile and tablet screens.</p>
         <div class="help-background-previews" aria-label="Desktop motion wallpaper choices">
           <span class="help-background-preview" title="Flowing Ribbons">
-            <img src="text/DYNAMIC MOTION BACKGROUND REFERENCE/paperjs-ribbons-thumb.svg"
-              alt="Flowing Ribbons thumbnail">
+            <img src="text/DYNAMIC MOTION BACKGROUND REFERENCE/paperjs-ribbons-thumb.svg" alt="Flowing Ribbons thumbnail">
           </span>
           <span class="help-background-preview" title="Voronoi">
             <img src="text/DYNAMIC MOTION BACKGROUND REFERENCE/paperjs-voronoi-thumb.svg" alt="Voronoi thumbnail">
           </span>
           <span class="help-background-preview" title="Future Splash">
-            <img src="text/DYNAMIC MOTION BACKGROUND REFERENCE/paperjs-future-splash-thumb.svg"
-              alt="Future Splash thumbnail">
+            <img src="text/DYNAMIC MOTION BACKGROUND REFERENCE/paperjs-future-splash-thumb.svg" alt="Future Splash thumbnail">
           </span>
           <span class="help-background-preview" title="Candy Metaballs">
-            <img src="text/DYNAMIC MOTION BACKGROUND REFERENCE/paperjs-candycrash-thumb.svg"
-              alt="Candy Metaballs thumbnail">
+            <img src="text/DYNAMIC MOTION BACKGROUND REFERENCE/paperjs-candycrash-thumb.svg" alt="Candy Metaballs thumbnail">
           </span>
           <span class="help-background-preview help-background-reset" title="Reset to normal background">
             <i class="fa-solid fa-house" aria-hidden="true"></i>
           </span>
-
-
-          <h3>Play your own music</h3>
-          <p>Select the folder icon to open an MP3 from your device. Press play to
-            start the track. Use the orange spectrum to see the sound across the
-            player, adjust volume with its slider, and pause or resume with the
-            play button. Hover over the player for an orange particle burst; the
-            effect stays the same size in fullscreen. Drag the track name to move
-            the player, or drag its toggle when the player is collapsed.</p>
-
-          <h3>Physics Simulation</h3>
-          <p>Open Lamp Studio and switch to Physics Simulation to try the separate
-            Paper.js lava animation. The size buttons and lamp studio controls also
-            affect the simulation. Use its base power and play/pause buttons to
-            control the animation; switch back to return to the classic lamp.</p>
-
-          <h3>Use the Plasma and Lightning balls</h3>
-          <p>1. Open Lamp Studio and turn on <strong>Enable Special FX</strong>. The
-            current lamp is replaced with the Plasma Ball. Use Small, Medium, and
-            Large to resize it, and its base play/pause button to pause or resume
-            the ball's animation.</p>
-          <p>2. Select the <strong>Plasma Ball / Lightning Ball</strong> switch to
-            change effects. The settings and mood list update for the selected ball.
-            Move the mouse over or touch the ball to draw streamers toward that point.</p>
-          <p>3. Adjust streamer color, ambient fill, light intensity, and streamer
-            amount. Select <strong>Save current FX mood</strong> to name and save the
-            current settings; select a saved mood to apply it or its close button to
-            remove it. Each ball type can have up to 12 saved moods.</p>
-          <p>4. Use <strong>Electricity sound</strong> to toggle the selected ball's
-            looping sound without stopping its visuals. Turn off <strong>Enable
-              Special FX</strong> to restore the classic lamp or Physics Simulation
-            that was active before.</p>
-
-          <h3>Fullscreen</h3>
-          <p>Select the expand icon to enter fullscreen. Select it again, or press
-            Escape, to leave fullscreen.</p>
-
-          <h3>Refresh and water waves</h3>
-          <p>Use the refresh icon to reload the page. When focus is not in a control,
-            press Space to pause or resume the water-wave animation; if it has
-            finished, Space plays it again. On a small screen, use the water icon
-            to replay the wave and the eye icon to show or hide the Mac-style dock.
-            The GSAP Developer scrubber also controls its playhead on desktop.</p>
-
-          <h3>Keyboard shortcuts</h3>
-          <p>Press H to show or hide the GSAP Developer Tools scrubber. Press M to
-            show or hide the macOS-style dock. H works while a button is focused;
-            shortcuts are ignored while editing text or adjusting a slider. M also
-            requires focus outside buttons and links.</p>
-
-          <p class="help-note">Your selected MP3 is played locally in this browser.</p>
         </div>
+
+        <h3>Play your own music</h3>
+        <p>Select the folder icon to open an MP3 from your device. Press play to
+          start the track. Use the orange spectrum to see the sound across the
+          player, adjust volume with its slider, and pause or resume with the
+          play button. Hover over the player for an orange particle burst; the
+          effect stays the same size in fullscreen. Drag the track name to move
+          the player, or drag its toggle when the player is collapsed.</p>
+
+        <h3>Physics Simulation</h3>
+        <p>Open Lamp Studio and switch to Physics Simulation to try the separate
+          Paper.js lava animation. The size buttons and lamp studio controls also
+          affect the simulation. Use its base power and play/pause buttons to
+          control the animation; switch back to return to the classic lamp.</p>
+
+        <h3>Use the Plasma and Lightning balls</h3>
+        <p>1. Open Lamp Studio and turn on <strong>Enable Special FX</strong>. The
+          current lamp is replaced with the Plasma Ball. Use Small, Medium, and
+          Large to resize it, and its base play/pause button to pause or resume
+          the ball's animation.</p>
+        <p>2. Select the <strong>Plasma Ball / Lightning Ball</strong> switch to
+          change effects. The settings and mood list update for the selected ball.
+          Move the mouse over or touch the ball to draw streamers toward that point.</p>
+        <p>3. Adjust streamer color, ambient fill, light intensity, and streamer
+          amount. Select <strong>Save current FX mood</strong> to name and save the
+          current settings; select a saved mood to apply it or its close button to
+          remove it. Each ball type can have up to 12 saved moods.</p>
+        <p>4. Use <strong>Electricity sound</strong> to toggle the selected ball's
+          looping sound without stopping its visuals. Turn off <strong>Enable
+          Special FX</strong> to restore the classic lamp or Physics Simulation
+          that was active before.</p>
+
+        <h3>Fullscreen</h3>
+        <p>Select the expand icon to enter fullscreen. Select it again, or press
+          Escape, to leave fullscreen.</p>
+
+        <h3>Refresh and water waves</h3>
+        <p>Use the refresh icon to reload the page. When focus is not in a control,
+          press Space to pause or resume the water-wave animation; if it has
+          finished, Space plays it again. On a small screen, use the water icon
+          to replay the wave and the eye icon to show or hide the Mac-style dock.
+          The GSAP Developer scrubber also controls its playhead on desktop.</p>
+
+        <h3>Keyboard shortcuts</h3>
+        <p>Press H to show or hide the GSAP Developer Tools scrubber. Press M to
+          show or hide the macOS-style dock. H works while a button is focused;
+          shortcuts are ignored while editing text or adjusting a slider. M also
+          requires focus outside buttons and links.</p>
+
+        <p class="help-note">Your selected MP3 is played locally in this browser.</p>
+      </div>
     </section>
 
   </div>
