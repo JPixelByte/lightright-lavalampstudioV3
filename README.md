@@ -1,27 +1,19 @@
 # 💄✨ Light Right — Lava Lamp Studio
 
-🚨📢IMPORTANT NOTE: The Fluid Dynamic Effects is not complete.
-
-The section will contain Aquarium Simulation | Wave Splash | Fluid Simulation.
+🚨📢Side note: The Fluid Dynamic Effects is complete but not what I want.
+The cast of characters attached to this section.
+Aquarium Simulation | Fluid Simulation | Wave Splash 
 
 The Aquarium Simulation is complete.
 
-🌊Wave Splash is almost finished but lacks the exact feel of Future Splash.
-It also requires a mouse icon to give the user the visual clue, they can play around with this.
-Two targeted fixes:
-1a. Cursor — the inside check uses drawing-space bounds which can mismatch canvas pixel space (especially with CSS scaling on a parent).
-1b. One possible fix: just check if the pointer is over the canvas element itself.
-2. Gooey mountain → smooth wave — the tension is too low and damping too high, so energy piles up as a blob instead of radiating outward as ripples.
+🌊Wave Splash: Author PaperJS
+It is attached to the lava lamp but not what I want. It lacks the feel and look of Future Splash.
+So far not one AI has been able to achieve this.
 
+💦Fluid Goo: Author: Pavel Dobryakov
+It is attached to the lava lamp but not what I want. It lacks the feel and look of Future Splash.
+So far not one AI has been able to achieve this.
 
-💦Fluid Goo: WORKING ON
-Preferred outcome: run it inside the lava-lamp with its existing PaperJS mouse interaction. If that isn’t practical, try it as a background-page effect, like the existing motion backgrounds, without disrupting existing page DOM elements. The current lavalamp-wave.html has a click event that redirects viewers to lavalamp.html. It sometimes fires unintentionally and reloads the water wave.
-Prevent that behavior; navigation should not happen from an accidental/general click.
-
-If neither integration option works reliably, loading the wave on its own page is an acceptable fallback. The full project folder and files are available.
-Explore the same integration options as Wave Splash. The simulation itself should appear inside the lava-lamp, if feasible, while its complex dat.gui controls remain outside the lamp.
-
-End of: IMPORTANT NOTE
 
 # 💄✨ Light Right — Lava Lamp Studio
 
